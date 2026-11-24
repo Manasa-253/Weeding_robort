@@ -116,13 +116,57 @@ uses its own training and validation images only. A score above 1 stops the rove
   994 on soil label, 156 ignored; 0.8% of leek points open. See [datasets.md](datasets.md).
   Labels there are weak.
 
+## Onion plus leek model (experiment, not the default)
+
+Trained on fold 4's 12 onion training images plus 432 Liposthey leek images. Checkpoint
+(step 2,250 of 2,500) chosen on 4 onion images plus 52 Bordeaux leek images. Tested once
+on 110 Lanxade images, a site never trained on. Edge fix on, familiarity check off.
+
+| Lanxade | Onion only | Onion plus leek |
+|---|---|---|
+| Targets | 361 | 102 |
+| On soil label | 296 (82%) | 1 (1%) |
+| On drafted weed | 16 | 47 |
+| On ignored pixels | 40 | 44 |
+| On leek label | 9 | 10 |
+| Drafted weed zones hit | 13 / 79 | 42 / 79 |
+| Leek points left open | 761 / 24,256 (3.1%) | 540 / 24,256 (2.2%) |
+
+Claude viewed close-ups knowing where the targets were. Of the 10 "on leek", six are clear
+weeds inside leek boxes, two are leek, and two are too small to tell. Of 20 of the 44 on
+ignored pixels (every second one, in file order), 15 are clear weeds, one looks like leek,
+one is soil, and three are unclear. The label counts therefore overstate leek contact, but
+at least two real leek contacts in 102 targets remain. "Soil" can hide unlabelled weeds.
+
+| Fold 4 onion test (4 images) | Onion only | Onion plus leek |
+|---|---|---|
+| Targets on weed / touching onion | 14 of 14 / 0 | 14 of 14 / 0 |
+| Weed zones hit | 14 / 15 | 14 / 15 |
+| Onion points left open | 1 / 1,628 | 2 / 1,628 |
+| Simulated firings, fixed 0.1 s: weed / onion | 43 / 0 | 44 / 0 |
+
+**It is not the default, because its unfamiliar-field check is too weak.** The check used
+the same recipe plus leek frames, and the limit rose to cover Bordeaux:
+
+| Held by the check (fold 4) | Onion only, v2 | Onion plus leek |
+|---|---|---|
+| Clean and mild same-field onion | 0 / 52 | 0 / 52 |
+| Lanxade leek (now expected to pass) | 110 / 110 | 0 / 110 |
+| Pilot photos | 15 / 15 | 14 / 15 |
+| Other public photos | 20 / 20 | 20 / 20 |
+| Other crop and weed datasets | 36 / 36 | **8 / 36** |
+| Strong blur and very dark | 4 / 8 | **0 / 8** |
+
+With the check off it still produces 33, 56 and 119 targets on the three outside sets.
+Lanxade's totals and 13 of its overlays had been seen before training.
+
 ## Limits
 
 - 20 images from one 44-second pass of one field, with one camera and growth stage.
 - Nothing drives hardware. Scale, speed, and tool offset are placeholders. Targets can be
   anywhere across a zone; a fixed tool needs `--lateral-reach-px`.
 - All 20 images have now been seen. Further tuning needs new test images.
-- Camera mode has not been run. 53 unit tests pass.
+- Camera mode has not been run. 61 unit tests pass.
 - Day 1 reference labels are still not confirmed by the project owner.
 
 ## Data and license
@@ -132,6 +176,13 @@ page lists **CC BY-NC-SA 3.0**. Both are non-commercial, and weights and demo pa
 from it. Cite Bosilj, Aptoula, Duckett, and Cielniak, "Transfer learning between crop types
 for semantic segmentation of crops versus weeds in precision agriculture", Journal of Field
 Robotics 37(1), 2020.
+
+## Try it locally
+
+`python -m scripts.serve` opens a local app at http://127.0.0.1:8090 that runs the onion
+model on one image at a time, with the familiarity check and edge fix on. It needs the
+weights, which are not in git. Full frames mostly took 206 to 215 ms through the server
+and once 279 ms, slower than the benchmark above; the cause is not known.
 
 ## Repeat
 
@@ -148,6 +199,6 @@ files are in `results/`. Weights, demo pages, and images are not in git.
 ## Next
 
 1. Record field images with the rover camera: [field-day checklist](../field_day.md).
-2. Train on onion plus leek and test on the held-back Lanxade site.
+2. Strengthen the unfamiliar-field check for the onion plus leek model, on new photos.
 3. Make a smaller model if the rover computer has no GPU.
 4. Raise the darkness floor, and test it on new images.

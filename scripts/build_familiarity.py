@@ -3,7 +3,8 @@
 Training frames fill the reference bank. Validation frames, whole and in the
 half-height windows the simulator uses, set the limit. With `--changes`, mildly
 changed copies join both, so light, blur, or compression alone does not stop the
-rover. Nothing else is used.
+rover. With `--leek`, frames from the model's leek training site join the bank and its
+validation site joins the limit. Nothing else is used.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ import torch
 from ai_validation.familiarity import build_state
 from ai_validation.segmentation import Segmenter
 from scripts.field_changes import random_change
+from scripts.train_onion_leek import leek_ids
 
 WINDOWS = 5
 
@@ -46,6 +48,8 @@ def main() -> int:
     parser.add_argument("--data", type=Path, default=Path("datasets/external/lincoln_onion"))
     parser.add_argument("--changes", type=int, default=0, help="Changed copies per view.")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--leek", type=Path, help="Leek drafts folder, for an onion and leek model.")
+    parser.add_argument("--leek-frames", type=int, default=60, help="Frames per leek site.")
     parser.add_argument("--device", default="auto")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -57,7 +61,16 @@ def main() -> int:
         clean = load_views(args.data, ids)
         return clean + [random_change(v, rng) for v in clean for _ in range(args.changes)]
 
-    state = build_state(segmenter, views(splits["train"]), views(splits["val"]))
+    def leek(part):
+        if not args.leek:
+            return []
+        ids = leek_ids(args.leek, segmenter.meta["leek_sites"][part])
+        ids = rng.sample(ids, min(args.leek_frames, len(ids)))
+        clean = [cv2.imread(str(args.leek / "images" / f"{i}.png")) for i in ids]
+        return clean + [random_change(f, rng) for f in clean for _ in range(args.changes // 2)]
+
+    state = build_state(segmenter, views(splits["train"]) + leek("train"),
+                        views(splits["val"]) + leek("val"))
     state["changes"] = args.changes
     args.out.parent.mkdir(parents=True, exist_ok=True)
     torch.save(state, args.out)

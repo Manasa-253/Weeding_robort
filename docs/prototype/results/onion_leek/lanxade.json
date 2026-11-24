@@ -1,0 +1,43 @@
+{
+  "model": "weights/crop_weed/onion_leek_fold4/best.pt",
+  "policy": {
+    "zone_count": 4,
+    "working_roi_top": 0.35,
+    "crop_threshold": 0.25,
+    "weed_threshold": 0.6,
+    "guard_px": 32,
+    "min_weed_area": 120,
+    "min_mean_weed_probability": 0.75,
+    "max_vegetation_fraction": 0.6,
+    "protect_frame_edges": true,
+    "lateral_reach_px": null
+  },
+  "groups": {
+    "2021-07-20_lanxade": {
+      "images": 110,
+      "held_dense": 0,
+      "unfamiliar": 0,
+      "targets": 102,
+      "on_crop": 10,
+      "within_guard": 11,
+      "on_weed": 47,
+      "on_unlabelled_soil": 1,
+      "on_ignore": 44,
+      "crop_points": 24256,
+      "crop_points_open": 540
+    }
+  },
+  "total": {
+    "images": 110,
+    "held_dense": 0,
+    "unfamiliar": 0,
+    "targets": 102,
+    "on_crop": 10,
+    "within_guard": 11,
+    "on_weed": 47,
+    "on_unlabelled_soil": 1,
+    "on_ignore": 44,
+    "crop_points": 24256,
+    "crop_points_open": 540
+  }
+}

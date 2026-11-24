@@ -54,7 +54,7 @@ def augment(frame, labels, size, rng):
     height, width = labels.shape
     angle, scale = rng.uniform(-180, 180), float(np.exp(rng.uniform(-0.5, 0.6)))
     if rng.random() < 0.6:  # bias crops toward vegetation, half of them weeds
-        ys, xs = np.nonzero(labels == 2 if rng.random() < 0.5 else labels > 0)
+        ys, xs = np.nonzero(labels == 2 if rng.random() < 0.5 else (labels > 0) & (labels < 255))
     else:
         ys, xs = np.empty(0), np.empty(0)
     if len(ys):
