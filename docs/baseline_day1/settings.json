@@ -1,0 +1,22 @@
+{
+  "model": "weights/selected_crop/onion_body_yolo26_detect/best.pt",
+  "model_sha256": "b5d14854ef7b02e7d2a8f17fbb56184ac6714011df9b5a6c980b07c24dc63fe2",
+  "model_task": "detect",
+  "class_names": {
+    "0": "onion"
+  },
+  "conf": 0.25,
+  "zones": 4,
+  "roi_top": 0.35,
+  "guard_px": 32.0,
+  "images": "datasets/pilot_day1",
+  "image_count": 15,
+  "reference": "docs/baseline_day1/reference_points.csv",
+  "device": "cpu",
+  "imgsz": 640,
+  "python": "3.9.6",
+  "platform": "macOS-26.6-arm64-arm-64bit",
+  "torch": "2.8.0",
+  "ultralytics": "8.4.123",
+  "opencv": "5.1.0"
+}

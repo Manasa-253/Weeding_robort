@@ -1,0 +1,552 @@
+{
+  "fold0": {
+    "limit": 0.9880063589293425,
+    "bank_tiles": 10080,
+    "clean": {
+      "images": 24,
+      "held": 0,
+      "targets_before": 73,
+      "min": 0.622,
+      "max": 0.728
+    },
+    "mild": {
+      "images": 28,
+      "held": 0,
+      "scores": {
+        "dark x0.6": [
+          0.751,
+          0.756,
+          0.792,
+          0.782
+        ],
+        "bright x1.4": [
+          0.778,
+          0.783,
+          0.806,
+          0.787
+        ],
+        "warm cast": [
+          0.77,
+          0.758,
+          0.804,
+          0.756
+        ],
+        "blur 1.5px": [
+          0.786,
+          0.768,
+          0.813,
+          0.796
+        ],
+        "noise sd15": [
+          0.869,
+          0.854,
+          0.874,
+          0.853
+        ],
+        "jpeg q40": [
+          0.966,
+          0.955,
+          0.946,
+          0.908
+        ],
+        "rotate 180": [
+          0.742,
+          0.733,
+          0.781,
+          0.747
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 94,
+        "on_weed": 93,
+        "tool_on_crop": 1,
+        "within_guard": 8
+      }
+    },
+    "strong": {
+      "images": 8,
+      "held": 4,
+      "scores": {
+        "dark x0.35": [
+          0.922,
+          0.912,
+          0.951,
+          0.959
+        ],
+        "blur 4px": [
+          1.436,
+          1.455,
+          1.382,
+          1.506
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 29,
+        "on_weed": 28,
+        "tool_on_crop": 2,
+        "within_guard": 3
+      }
+    },
+    "pilot_day1": {
+      "images": 15,
+      "held": 15,
+      "targets_before": 55,
+      "min": 1.538,
+      "max": 3.693
+    },
+    "far": {
+      "images": 20,
+      "held": 20,
+      "targets_before": 56,
+      "min": 1.792,
+      "max": 3.748
+    },
+    "near": {
+      "images": 36,
+      "held": 36,
+      "targets_before": 125,
+      "min": 1.275,
+      "max": 2.216
+    }
+  },
+  "fold1": {
+    "limit": 1.1123429338733761,
+    "bank_tiles": 10080,
+    "clean": {
+      "images": 24,
+      "held": 0,
+      "targets_before": 54,
+      "min": 0.521,
+      "max": 0.658
+    },
+    "mild": {
+      "images": 28,
+      "held": 0,
+      "scores": {
+        "dark x0.6": [
+          0.664,
+          0.689,
+          0.679,
+          0.669
+        ],
+        "bright x1.4": [
+          0.678,
+          0.701,
+          0.689,
+          0.671
+        ],
+        "warm cast": [
+          0.662,
+          0.692,
+          0.667,
+          0.649
+        ],
+        "blur 1.5px": [
+          0.681,
+          0.704,
+          0.688,
+          0.679
+        ],
+        "noise sd15": [
+          0.785,
+          0.818,
+          0.797,
+          0.78
+        ],
+        "jpeg q40": [
+          0.847,
+          0.866,
+          0.873,
+          0.836
+        ],
+        "rotate 180": [
+          0.63,
+          0.668,
+          0.661,
+          0.647
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 80,
+        "on_weed": 79,
+        "tool_on_crop": 1,
+        "within_guard": 11
+      }
+    },
+    "strong": {
+      "images": 8,
+      "held": 4,
+      "scores": {
+        "dark x0.35": [
+          0.896,
+          0.908,
+          0.905,
+          0.915
+        ],
+        "blur 4px": [
+          1.256,
+          1.263,
+          1.269,
+          1.265
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 24,
+        "on_weed": 24,
+        "tool_on_crop": 2,
+        "within_guard": 5
+      }
+    },
+    "pilot_day1": {
+      "images": 15,
+      "held": 15,
+      "targets_before": 38,
+      "min": 1.294,
+      "max": 3.372
+    },
+    "far": {
+      "images": 20,
+      "held": 20,
+      "targets_before": 45,
+      "min": 1.582,
+      "max": 3.053
+    },
+    "near": {
+      "images": 36,
+      "held": 36,
+      "targets_before": 133,
+      "min": 1.096,
+      "max": 1.844
+    }
+  },
+  "fold2": {
+    "limit": 1.0005295780806625,
+    "bank_tiles": 10080,
+    "clean": {
+      "images": 24,
+      "held": 0,
+      "targets_before": 65,
+      "min": 0.537,
+      "max": 0.606
+    },
+    "mild": {
+      "images": 28,
+      "held": 0,
+      "scores": {
+        "dark x0.6": [
+          0.678,
+          0.692,
+          0.717,
+          0.686
+        ],
+        "bright x1.4": [
+          0.658,
+          0.66,
+          0.676,
+          0.671
+        ],
+        "warm cast": [
+          0.633,
+          0.651,
+          0.67,
+          0.653
+        ],
+        "blur 1.5px": [
+          0.714,
+          0.725,
+          0.754,
+          0.739
+        ],
+        "noise sd15": [
+          0.767,
+          0.77,
+          0.787,
+          0.771
+        ],
+        "jpeg q40": [
+          0.841,
+          0.835,
+          0.845,
+          0.847
+        ],
+        "rotate 180": [
+          0.655,
+          0.668,
+          0.696,
+          0.663
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 86,
+        "on_weed": 83,
+        "tool_on_crop": 3,
+        "within_guard": 13
+      }
+    },
+    "strong": {
+      "images": 8,
+      "held": 4,
+      "scores": {
+        "dark x0.35": [
+          0.841,
+          0.884,
+          0.892,
+          0.866
+        ],
+        "blur 4px": [
+          1.519,
+          1.521,
+          1.55,
+          1.543
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 27,
+        "on_weed": 24,
+        "tool_on_crop": 5,
+        "within_guard": 8
+      }
+    },
+    "pilot_day1": {
+      "images": 15,
+      "held": 15,
+      "targets_before": 38,
+      "min": 1.481,
+      "max": 3.493
+    },
+    "far": {
+      "images": 20,
+      "held": 20,
+      "targets_before": 34,
+      "min": 1.542,
+      "max": 2.914
+    },
+    "near": {
+      "images": 36,
+      "held": 36,
+      "targets_before": 126,
+      "min": 1.117,
+      "max": 1.953
+    }
+  },
+  "fold3": {
+    "limit": 0.9078531276305855,
+    "bank_tiles": 10080,
+    "clean": {
+      "images": 24,
+      "held": 0,
+      "targets_before": 73,
+      "min": 0.614,
+      "max": 0.675
+    },
+    "mild": {
+      "images": 28,
+      "held": 0,
+      "scores": {
+        "dark x0.6": [
+          0.799,
+          0.803,
+          0.818,
+          0.791
+        ],
+        "bright x1.4": [
+          0.758,
+          0.771,
+          0.766,
+          0.751
+        ],
+        "warm cast": [
+          0.728,
+          0.74,
+          0.743,
+          0.738
+        ],
+        "blur 1.5px": [
+          0.824,
+          0.813,
+          0.831,
+          0.826
+        ],
+        "noise sd15": [
+          0.855,
+          0.857,
+          0.857,
+          0.855
+        ],
+        "jpeg q40": [
+          0.953,
+          0.944,
+          0.959,
+          0.937
+        ],
+        "rotate 180": [
+          0.746,
+          0.755,
+          0.769,
+          0.76
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 102,
+        "on_weed": 102,
+        "tool_on_crop": 0,
+        "within_guard": 13
+      }
+    },
+    "strong": {
+      "images": 8,
+      "held": 5,
+      "scores": {
+        "dark x0.35": [
+          0.993,
+          0.987,
+          1.022,
+          0.995
+        ],
+        "blur 4px": [
+          1.745,
+          1.739,
+          1.718,
+          1.752
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 29,
+        "on_weed": 21,
+        "tool_on_crop": 7,
+        "within_guard": 13
+      }
+    },
+    "pilot_day1": {
+      "images": 15,
+      "held": 15,
+      "targets_before": 54,
+      "min": 1.563,
+      "max": 3.983
+    },
+    "far": {
+      "images": 20,
+      "held": 20,
+      "targets_before": 36,
+      "min": 1.695,
+      "max": 3.159
+    },
+    "near": {
+      "images": 36,
+      "held": 36,
+      "targets_before": 129,
+      "min": 1.188,
+      "max": 2.094
+    }
+  },
+  "fold4": {
+    "limit": 0.9079485417612855,
+    "bank_tiles": 10080,
+    "clean": {
+      "images": 24,
+      "held": 0,
+      "targets_before": 77,
+      "min": 0.623,
+      "max": 0.758
+    },
+    "mild": {
+      "images": 28,
+      "held": 0,
+      "scores": {
+        "dark x0.6": [
+          0.801,
+          0.815,
+          0.787,
+          0.829
+        ],
+        "bright x1.4": [
+          0.783,
+          0.784,
+          0.775,
+          0.807
+        ],
+        "warm cast": [
+          0.78,
+          0.796,
+          0.77,
+          0.819
+        ],
+        "blur 1.5px": [
+          0.841,
+          0.866,
+          0.801,
+          0.874
+        ],
+        "noise sd15": [
+          0.859,
+          0.858,
+          0.849,
+          0.885
+        ],
+        "jpeg q40": [
+          0.966,
+          0.993,
+          0.998,
+          0.996
+        ],
+        "rotate 180": [
+          0.776,
+          0.769,
+          0.752,
+          0.794
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 97,
+        "on_weed": 97,
+        "tool_on_crop": 0,
+        "within_guard": 1
+      }
+    },
+    "strong": {
+      "images": 8,
+      "held": 4,
+      "scores": {
+        "dark x0.35": [
+          0.95,
+          0.967,
+          0.943,
+          0.976
+        ],
+        "blur 4px": [
+          1.456,
+          1.49,
+          1.42,
+          1.498
+        ]
+      },
+      "targets_before_hold": {
+        "targets": 26,
+        "on_weed": 26,
+        "tool_on_crop": 0,
+        "within_guard": 3
+      }
+    },
+    "pilot_day1": {
+      "images": 15,
+      "held": 15,
+      "targets_before": 48,
+      "min": 1.607,
+      "max": 3.756
+    },
+    "far": {
+      "images": 20,
+      "held": 20,
+      "targets_before": 28,
+      "min": 1.679,
+      "max": 3.485
+    },
+    "near": {
+      "images": 36,
+      "held": 36,
+      "targets_before": 121,
+      "min": 1.25,
+      "max": 2.17
+    }
+  }
+}

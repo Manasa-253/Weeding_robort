@@ -1,0 +1,61 @@
+image_id,zone,reference,note
+p01,1,on_crop,dense onion foliage
+p01,2,clear,on a weed (not onion)
+p01,3,clear,soil beside broadleaf weed
+p01,4,on_crop,onion foliage
+p02,1,on_crop,leaf base
+p02,2,on_crop,arching leaf
+p02,3,on_crop,bulb
+p02,4,near_crop,leaf within 32 px
+p03,1,near_crop,leaf within 32 px
+p03,2,clear,soil crack between bulbs
+p03,3,on_crop,fallen leaf
+p03,4,near_crop,dry onion leaf within 32 px
+p04,1,clear,on mayweed (weed)
+p04,2,clear,soil
+p04,3,clear,soil
+p04,4,clear,soil
+p05,1,near_crop,leaf over bed frame within 32 px
+p05,2,clear,soil and bed frame
+p05,3,near_crop,leaf within 32 px
+p05,4,clear,soil clods
+p06,1,clear,soil with tiny weeds
+p06,2,near_crop,leaf within 32 px
+p06,3,near_crop,leaf within 32 px
+p06,4,ambiguous,thin seedling: onion or grass
+p07,1,clear,shaded soil
+p07,2,ambiguous,thin blade at circle edge: onion or grass
+p07,3,clear,stone
+p07,4,on_crop,stem
+p08,1,ambiguous,thin seedling at circle edge: onion or grass
+p08,2,clear,soil and debris
+p08,3,clear,dry stalk and weed
+p08,4,clear,soil
+p09,1,ambiguous,leaf just at 32 px boundary
+p09,2,near_crop,bulb within 32 px
+p09,3,near_crop,leaf within 32 px
+p09,4,near_crop,leaf within 32 px
+p10,1,on_crop,leaf
+p10,2,near_crop,leaf tip within 32 px
+p10,3,clear,soil with dry residue
+p10,4,on_crop,overlapping leaves
+p11,1,near_crop,leaf within 32 px
+p11,2,near_crop,leaf tip within 32 px
+p11,3,on_crop,stems
+p11,4,near_crop,leaf within 32 px
+p12,1,on_crop,leaf
+p12,2,clear,soil
+p12,3,clear,soil
+p12,4,on_crop,stems
+p13,1,ambiguous,leaf tip just at 32 px boundary
+p13,2,near_crop,leaves within 32 px
+p13,3,clear,soil
+p13,4,ambiguous,small green blade: onion or grass
+p14,1,clear,leafy non-onion plant
+p14,2,clear,leafy non-onion plant
+p14,3,clear,soil under leafy plants
+p14,4,clear,leafy non-onion plant
+p15,1,clear,non-onion foliage
+p15,2,clear,Xanthium
+p15,3,clear,Xanthium
+p15,4,clear,Xanthium

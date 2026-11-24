@@ -1,0 +1,77 @@
+{
+  "platform": "macOS-26.6-arm64-arm-64bit",
+  "rows": [
+    {
+      "device": "mps",
+      "check": false,
+      "view": "full_frame",
+      "repeats": 25,
+      "median_ms": 138.4,
+      "p95_ms": 144.2,
+      "median_inference_ms": 132.0
+    },
+    {
+      "device": "mps",
+      "check": false,
+      "view": "half_height",
+      "repeats": 25,
+      "median_ms": 85.0,
+      "p95_ms": 90.8,
+      "median_inference_ms": 80.8
+    },
+    {
+      "device": "mps",
+      "check": true,
+      "view": "full_frame",
+      "repeats": 25,
+      "median_ms": 150.4,
+      "p95_ms": 156.0,
+      "median_inference_ms": 129.2
+    },
+    {
+      "device": "mps",
+      "check": true,
+      "view": "half_height",
+      "repeats": 25,
+      "median_ms": 92.8,
+      "p95_ms": 95.8,
+      "median_inference_ms": 80.5
+    },
+    {
+      "device": "cpu",
+      "check": false,
+      "view": "full_frame",
+      "repeats": 5,
+      "median_ms": 663.4,
+      "p95_ms": 666.1,
+      "median_inference_ms": 656.2
+    },
+    {
+      "device": "cpu",
+      "check": false,
+      "view": "half_height",
+      "repeats": 5,
+      "median_ms": 404.4,
+      "p95_ms": 406.9,
+      "median_inference_ms": 399.6
+    },
+    {
+      "device": "cpu",
+      "check": true,
+      "view": "full_frame",
+      "repeats": 5,
+      "median_ms": 685.2,
+      "p95_ms": 686.6,
+      "median_inference_ms": 659.4
+    },
+    {
+      "device": "cpu",
+      "check": true,
+      "view": "half_height",
+      "repeats": 5,
+      "median_ms": 414.8,
+      "p95_ms": 416.9,
+      "median_inference_ms": 400.1
+    }
+  ]
+}

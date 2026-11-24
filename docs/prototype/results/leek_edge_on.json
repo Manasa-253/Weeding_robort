@@ -1,0 +1,82 @@
+{
+  "model": "weights/crop_weed/lincoln_fold4/best.pt",
+  "policy": {
+    "zone_count": 4,
+    "working_roi_top": 0.35,
+    "crop_threshold": 0.25,
+    "weed_threshold": 0.6,
+    "guard_px": 32,
+    "min_weed_area": 120,
+    "min_mean_weed_probability": 0.75,
+    "max_vegetation_fraction": 0.6,
+    "protect_frame_edges": true,
+    "lateral_reach_px": null
+  },
+  "groups": {
+    "2019-07-03_liposthey": {
+      "images": 227,
+      "held_dense": 75,
+      "unfamiliar": 227,
+      "targets": 470,
+      "on_crop": 6,
+      "within_guard": 8,
+      "on_weed": 149,
+      "on_unlabelled_soil": 278,
+      "on_ignore": 37,
+      "crop_points": 87208,
+      "crop_points_open": 336
+    },
+    "2021-03-29_liposthey": {
+      "images": 205,
+      "held_dense": 0,
+      "unfamiliar": 205,
+      "targets": 346,
+      "on_crop": 1,
+      "within_guard": 2,
+      "on_weed": 2,
+      "on_unlabelled_soil": 300,
+      "on_ignore": 43,
+      "crop_points": 56953,
+      "crop_points_open": 103
+    },
+    "2021-05-24_bordeaux": {
+      "images": 52,
+      "held_dense": 11,
+      "unfamiliar": 52,
+      "targets": 162,
+      "on_crop": 2,
+      "within_guard": 3,
+      "on_weed": 4,
+      "on_unlabelled_soil": 120,
+      "on_ignore": 36,
+      "crop_points": 10547,
+      "crop_points_open": 180
+    },
+    "2021-07-20_lanxade": {
+      "images": 110,
+      "held_dense": 0,
+      "unfamiliar": 110,
+      "targets": 361,
+      "on_crop": 9,
+      "within_guard": 11,
+      "on_weed": 16,
+      "on_unlabelled_soil": 296,
+      "on_ignore": 40,
+      "crop_points": 24256,
+      "crop_points_open": 761
+    }
+  },
+  "total": {
+    "images": 594,
+    "held_dense": 86,
+    "unfamiliar": 594,
+    "targets": 1339,
+    "on_crop": 18,
+    "within_guard": 24,
+    "on_weed": 171,
+    "on_unlabelled_soil": 994,
+    "on_ignore": 156,
+    "crop_points": 178964,
+    "crop_points_open": 1380
+  }
+}

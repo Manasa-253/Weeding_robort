@@ -1,0 +1,59 @@
+{
+  "split": "test",
+  "folds": [
+    4
+  ],
+  "policy": {
+    "zone_count": 4,
+    "working_roi_top": 0.35,
+    "crop_threshold": 0.25,
+    "weed_threshold": 0.6,
+    "guard_px": 32,
+    "min_weed_area": 120,
+    "min_mean_weed_probability": 0.75,
+    "max_vegetation_fraction": 0.6,
+    "protect_frame_edges": true,
+    "lateral_reach_px": null
+  },
+  "tool_radius_px": 8,
+  "iou_soil_crop_weed": [
+    0.9492,
+    0.4074,
+    0.6488
+  ],
+  "latency_ms": {
+    "device": "mps",
+    "median": 477.6,
+    "max": 511.3
+  },
+  "new_segmenter": {
+    "images": 4,
+    "zones": 16,
+    "targets": 14,
+    "on_weed": 14,
+    "on_soil": 0,
+    "tool_on_crop": 0,
+    "within_guard": 0,
+    "weed_zones": 15,
+    "weed_zones_hit": 14,
+    "crop_points": 1628,
+    "crop_points_open": 1,
+    "free_points": 29330,
+    "free_points_blocked": 5403
+  },
+  "old_onion_body_detector": {
+    "images": 4,
+    "zones": 16,
+    "targets": 16,
+    "on_weed": 0,
+    "on_soil": 15,
+    "tool_on_crop": 1,
+    "within_guard": 5,
+    "weed_zones": 15,
+    "weed_zones_hit": 0,
+    "crop_points": 1628,
+    "crop_points_open": 1628,
+    "free_points": 29330,
+    "free_points_blocked": 0
+  }
+}

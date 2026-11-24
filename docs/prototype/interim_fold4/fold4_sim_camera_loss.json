@@ -1,0 +1,43 @@
+{
+  "frames": 78,
+  "queued": 43,
+  "fired": 34,
+  "cancelled": 9,
+  "fired_outcomes_vs_ground_truth": {
+    "weed": 33,
+    "crop": 1
+  },
+  "stops": {
+    "camera_lost": 5
+  },
+  "device": "mps",
+  "latency_used_s": 0.1,
+  "median_vision_ms": 213.3,
+  "split": "test",
+  "images": [
+    "lo08",
+    "lo12",
+    "lo01",
+    "lo14"
+  ],
+  "controller": {
+    "mm_per_px": 0.5,
+    "speed_mm_s": 200.0,
+    "tool_offset_mm": 300.0,
+    "max_frame_age_s": 0.25,
+    "min_brightness": 25.0,
+    "max_brightness": 235.0,
+    "merge_distance_mm": 40.0
+  },
+  "policy": {
+    "zone_count": 4,
+    "working_roi_top": 0.35,
+    "crop_threshold": 0.25,
+    "weed_threshold": 0.6,
+    "guard_px": 32,
+    "min_weed_area": 120,
+    "min_mean_weed_probability": 0.75,
+    "max_vegetation_fraction": 0.6,
+    "lateral_reach_px": null
+  }
+}

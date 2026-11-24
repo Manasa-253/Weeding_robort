@@ -1,0 +1,5 @@
+image_id,fold,images,zones,targets,on_weed,on_soil,tool_on_crop,within_guard,weed_zones,weed_zones_hit,crop_points,crop_points_open,free_points,free_points_blocked
+lo08,4,1,4,4,4,0,0,0,4,4,455,1,6940,531
+lo12,4,1,4,3,3,0,0,0,3,3,363,0,7508,590
+lo01,4,1,4,4,4,0,0,0,4,4,438,0,7280,829
+lo14,4,1,4,4,4,0,0,0,4,4,372,0,7602,789

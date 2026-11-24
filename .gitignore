@@ -10,3 +10,9 @@ yolo*.pt
 datasets/raw/
 datasets/crop_non_crop/images/
 datasets
+# Derived from non-commercial data, or large and generated
+weights/crop_weed/
+docs/prototype/*.html
+docs/prototype/*.mp4
+docs/prototype/overlays/
+docs/baseline_day1/overlays/

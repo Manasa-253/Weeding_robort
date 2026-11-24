@@ -78,7 +78,9 @@ def main() -> int:
     return 0
 
 
-def process_frame(model, frame, args: argparse.Namespace, frame_index: int) -> None:
+def analyze_frame(model, frame, args: argparse.Namespace):
+    """Return (annotated frame, crop detections, targets, quality) for one frame."""
+
     result = model(frame, conf=args.conf, verbose=False)[0]
     annotated = result.plot()
     detections = result_to_detections(result)
@@ -131,6 +133,11 @@ def process_frame(model, frame, args: argparse.Namespace, frame_index: int) -> N
         2,
         cv2.LINE_AA,
     )
+    return annotated, detections, targets, quality
+
+
+def process_frame(model, frame, args: argparse.Namespace, frame_index: int) -> None:
+    annotated, _, targets, quality = analyze_frame(model, frame, args)
     print(
         json.dumps(
             {

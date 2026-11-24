@@ -1,0 +1,356 @@
+[
+  {
+    "image_id": "p01",
+    "file": "p01_row_weeds.jpg",
+    "sha256": "cb5f101e23879707540ffba4653c2c1cc78d225b77f53c52b9517863f9534dee",
+    "width": 1280,
+    "height": 854,
+    "lighting": "usable",
+    "brightness": 128.2,
+    "shadow_ratio": 0.099,
+    "highlight_ratio": 0.124,
+    "blur_score": 18253.0,
+    "pipeline_ms": 25.5,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p02",
+    "file": "p02_row_closeup.jpg",
+    "sha256": "5aba8810e76aba8a9d86f5e3adacae70aad622f2988cb45bb498e3de0462d924",
+    "width": 1280,
+    "height": 851,
+    "lighting": "usable",
+    "brightness": 120.6,
+    "shadow_ratio": 0.051,
+    "highlight_ratio": 0.007,
+    "blur_score": 2953.3,
+    "pipeline_ms": 23.1,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p03",
+    "file": "p03_stem_closeup.jpg",
+    "sha256": "ffb6637af7f579193979d6764148304a1d53ec26c26eea9fb640b9d3f01ba578",
+    "width": 1280,
+    "height": 960,
+    "lighting": "usable",
+    "brightness": 107.7,
+    "shadow_ratio": 0.04,
+    "highlight_ratio": 0.0,
+    "blur_score": 399.5,
+    "pipeline_ms": 25.7,
+    "detections": [
+      {
+        "label": "onion",
+        "confidence": 0.2589,
+        "xyxy": [
+          277.0,
+          731.6,
+          415.0,
+          874.3
+        ]
+      }
+    ],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p04",
+    "file": "p04_sparse_mayweed.jpg",
+    "sha256": "e3890128929a8be2b73aa2f3a5a8a86c14196b9cff21576f2b5964cce0ae21c6",
+    "width": 1280,
+    "height": 960,
+    "lighting": "usable",
+    "brightness": 105.2,
+    "shadow_ratio": 0.081,
+    "highlight_ratio": 0.028,
+    "blur_score": 6049.0,
+    "pipeline_ms": 23.6,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p05",
+    "file": "p05_hard_sun_bed.jpg",
+    "sha256": "a3e0d436ba0139f54907ac7c467edba36e0cfbac2e03aaa54865d90282f971f1",
+    "width": 1280,
+    "height": 960,
+    "lighting": "usable",
+    "brightness": 108.5,
+    "shadow_ratio": 0.145,
+    "highlight_ratio": 0.052,
+    "blur_score": 8859.0,
+    "pipeline_ms": 23.6,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p06",
+    "file": "p06_small_plants_bed.jpg",
+    "sha256": "3994af4fd0e45cf0132b94c255e99f84c5c2cef9eea423c3abddba54d2b16b09",
+    "width": 1280,
+    "height": 960,
+    "lighting": "usable",
+    "brightness": 129.0,
+    "shadow_ratio": 0.005,
+    "highlight_ratio": 0.012,
+    "blur_score": 1649.2,
+    "pipeline_ms": 24.3,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p07",
+    "file": "p07_bulb_closeup_weeds.jpg",
+    "sha256": "58548dd7d0c598a35b9dc61e82ef503a6ef605d317063d68ddc3b47a95ae7584",
+    "width": 1280,
+    "height": 960,
+    "lighting": "deep_shadow",
+    "brightness": 79.5,
+    "shadow_ratio": 0.353,
+    "highlight_ratio": 0.033,
+    "blur_score": 4768.4,
+    "pipeline_ms": 23.7,
+    "detections": [
+      {
+        "label": "onion",
+        "confidence": 0.8108,
+        "xyxy": [
+          971.4,
+          903.3,
+          1045.9,
+          960.0
+        ]
+      },
+      {
+        "label": "onion",
+        "confidence": 0.3444,
+        "xyxy": [
+          601.0,
+          348.3,
+          761.4,
+          629.5
+        ]
+      }
+    ],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p08",
+    "file": "p08_seedling_portrait.jpg",
+    "sha256": "92b9223cb87f05a1f0fe7b86d58cdee1cf374ca8f044a2eb127135651ad55bd0",
+    "width": 960,
+    "height": 1280,
+    "lighting": "usable",
+    "brightness": 118.9,
+    "shadow_ratio": 0.075,
+    "highlight_ratio": 0.019,
+    "blur_score": 6498.3,
+    "pipeline_ms": 23.7,
+    "detections": [
+      {
+        "label": "onion",
+        "confidence": 0.6225,
+        "xyxy": [
+          668.2,
+          1166.2,
+          770.9,
+          1280.0
+        ]
+      }
+    ],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p09",
+    "file": "p09_clump_red_soil.jpg",
+    "sha256": "5cef3fcfb075d78b293f0d46fcb7851430c17dbfc6ef5f5c5dd090968966a911",
+    "width": 1280,
+    "height": 853,
+    "lighting": "usable",
+    "brightness": 98.6,
+    "shadow_ratio": 0.274,
+    "highlight_ratio": 0.019,
+    "blur_score": 19935.1,
+    "pipeline_ms": 22.6,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p10",
+    "file": "p10_bulbs_surface.jpg",
+    "sha256": "8d27d53e5333e1482141decc849c7f2d5172b18e70a0fc337b8e96e8e4a91762",
+    "width": 1280,
+    "height": 851,
+    "lighting": "usable",
+    "brightness": 108.4,
+    "shadow_ratio": 0.026,
+    "highlight_ratio": 0.0,
+    "blur_score": 2826.0,
+    "pipeline_ms": 22.5,
+    "detections": [
+      {
+        "label": "onion",
+        "confidence": 0.5195,
+        "xyxy": [
+          588.0,
+          323.1,
+          704.3,
+          482.6
+        ]
+      }
+    ],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p11",
+    "file": "p11_dense_shadow.jpg",
+    "sha256": "ef7f34ccc7bafbad8f0056e5c90b17a6036f11d4677f709a133e65969481d950",
+    "width": 1280,
+    "height": 1022,
+    "lighting": "deep_shadow",
+    "brightness": 97.7,
+    "shadow_ratio": 0.347,
+    "highlight_ratio": 0.113,
+    "blur_score": 19307.2,
+    "pipeline_ms": 26.1,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p12",
+    "file": "p12_row_stony.jpg",
+    "sha256": "3439ffd1bae4fd5101ac93477f650178a1ef4a14e2d8166657be38decfb76e46",
+    "width": 1280,
+    "height": 960,
+    "lighting": "usable",
+    "brightness": 122.5,
+    "shadow_ratio": 0.039,
+    "highlight_ratio": 0.011,
+    "blur_score": 4498.2,
+    "pipeline_ms": 24.1,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p13",
+    "file": "p13_young_row_portrait.jpg",
+    "sha256": "9ad2dcc6be8626f68df3e4141060e649678bd755764e36f2ea98fb7a81e737b4",
+    "width": 809,
+    "height": 1080,
+    "lighting": "usable",
+    "brightness": 123.8,
+    "shadow_ratio": 0.0,
+    "highlight_ratio": 0.005,
+    "blur_score": 465.3,
+    "pipeline_ms": 33.1,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p14",
+    "file": "p14_neg_leafy_crop.jpg",
+    "sha256": "073e9f1158c6c9ee3fd625fbfee5d4e597312c9c0299efdbb95be3446bc346ba",
+    "width": 1280,
+    "height": 960,
+    "lighting": "usable",
+    "brightness": 118.5,
+    "shadow_ratio": 0.087,
+    "highlight_ratio": 0.005,
+    "blur_score": 3500.0,
+    "pipeline_ms": 23.3,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "image_id": "p15",
+    "file": "p15_xanthium_weeds.jpg",
+    "sha256": "595d7936201c55be99d11331433c53d0302ea7bc072c2dd356b911cad45f2d67",
+    "width": 1280,
+    "height": 960,
+    "lighting": "usable",
+    "brightness": 110.7,
+    "shadow_ratio": 0.19,
+    "highlight_ratio": 0.033,
+    "blur_score": 11241.2,
+    "pipeline_ms": 23.7,
+    "detections": [],
+    "emitted_zones": [
+      1,
+      2,
+      3,
+      4
+    ]
+  }
+]

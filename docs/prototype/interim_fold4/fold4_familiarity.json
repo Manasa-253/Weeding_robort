@@ -1,0 +1,47 @@
+{
+  "limit": 0.8513518166586982,
+  "held_out_same_field": {
+    "images": 24,
+    "held_unfamiliar": 0,
+    "targets_before": 77,
+    "targets_after": 77,
+    "score_min_median_max": [
+      0.8135,
+      0.87865,
+      0.988
+    ]
+  },
+  "pilot_day1": {
+    "images": 15,
+    "held_unfamiliar": 15,
+    "targets_before": 48,
+    "targets_after": 0,
+    "score_min_median_max": [
+      2.6057,
+      2.8857,
+      5.9739
+    ]
+  },
+  "far": {
+    "images": 20,
+    "held_unfamiliar": 20,
+    "targets_before": 28,
+    "targets_after": 0,
+    "score_min_median_max": [
+      2.6923,
+      3.64005,
+      6.2361
+    ]
+  },
+  "near": {
+    "images": 36,
+    "held_unfamiliar": 36,
+    "targets_before": 121,
+    "targets_after": 0,
+    "score_min_median_max": [
+      2.1021,
+      2.56365,
+      3.507
+    ]
+  }
+}
