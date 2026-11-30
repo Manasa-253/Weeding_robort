@@ -16,3 +16,4 @@ docs/prototype/*.html
 docs/prototype/*.mp4
 docs/prototype/overlays/
 docs/baseline_day1/overlays/
+weights/safety/

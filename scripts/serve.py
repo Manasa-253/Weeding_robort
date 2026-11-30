@@ -2,6 +2,10 @@
 
   python -m scripts.serve            # then open http://127.0.0.1:8090
 
+  /                 the project website (website/dist)
+  /video.html       video lab: upload onion clips, see every detector in a dashboard
+  /live             one image at a time
+
 Images stay in memory and are never saved. Nothing here drives hardware.
 """
 
@@ -25,6 +29,20 @@ import numpy as np
 MAX_BYTES = 25_000_000
 PAGES = {"/dashboard.html": Path("docs/prototype/dashboard.html"),
          "/demo.html": Path("docs/prototype/demo.html")}
+SITE = Path("website/dist")
+STATIC_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+                ".js": "text/javascript; charset=utf-8", ".json": "application/json",
+                ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg"}
+
+
+def site_file(path: str) -> Path | None:
+    """A file inside website/dist, or None. Never leaves that folder."""
+
+    root = SITE.resolve()
+    target = (root / path.lstrip("/")).resolve()
+    if root not in target.parents or not target.is_file() or target.suffix not in STATIC_TYPES:
+        return None
+    return target
 
 
 class Analyzer:
@@ -77,7 +95,7 @@ def find_samples(root: Path) -> dict[str, Path]:
     return {k: p for k, p in found.items() if p.exists()}
 
 
-def make_handler(analyze, samples: dict[str, Path], port: int):
+def make_handler(analyze, samples: dict[str, Path], port: int, lab=None):
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Handler(BaseHTTPRequestHandler):
@@ -96,6 +114,67 @@ def make_handler(analyze, samples: dict[str, Path], port: int):
         def send_json(self, status: int, value) -> None:
             self.send(status, json.dumps(value).encode(), "application/json")
 
+        def send_file(self, path: Path, kind: str) -> None:
+            """Send a file, honouring a single byte Range so videos can seek."""
+
+            size = path.stat().st_size
+            start, end = 0, size - 1
+            wanted = self.headers.get("Range", "")
+            if wanted.startswith("bytes=") and "," not in wanted:
+                first, _, last = wanted[6:].partition("-")
+                try:
+                    if first:
+                        start, end = int(first), min(int(last) if last else size - 1, size - 1)
+                    elif last:
+                        start = max(0, size - int(last))
+                except ValueError:
+                    start, end = 0, size - 1
+                if start > end or start >= size:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            else:
+                self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(end - start + 1))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if self.command == "HEAD":
+                return
+            with path.open("rb") as handle:
+                handle.seek(start)
+                left = end - start + 1
+                while left:
+                    chunk = handle.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+
+        def video_api(self, parts: list[str]) -> None:
+            if lab is None:
+                return self.send_json(503, {"error": "video lab is off"})
+            try:
+                if not parts:
+                    return self.send_json(200, lab.jobs())
+                job_id = parts[0]
+                if len(parts) == 1:
+                    return self.send_json(200, lab.get(job_id))
+                if parts[1:] == ["frames"]:
+                    return self.send_json(200, lab.frames(job_id))
+                if parts[1:] == ["video"]:
+                    path = lab.video_path(job_id)
+                    if not path.exists():
+                        return self.send_json(404, {"error": "no video yet"})
+                    return self.send_file(path, "video/mp4")
+            except KeyError:
+                return self.send_json(404, {"error": "unknown clip"})
+            self.send_json(404, {"error": "not found"})
+
         def local(self) -> bool:
             """Refuse other hosts, so a web page elsewhere cannot reach this server."""
 
@@ -108,8 +187,19 @@ def make_handler(analyze, samples: dict[str, Path], port: int):
             if not self.local():
                 return
             url = urlparse(self.path)
-            if url.path == "/":
+            if url.path == "/live":
                 self.send(200, PAGE.encode(), "text/html; charset=utf-8")
+            elif url.path == "/" and site_file("index.html") is None:
+                self.send(200, PAGE.encode(), "text/html; charset=utf-8")
+            elif url.path.startswith("/api/videos"):
+                self.video_api([p for p in url.path[len("/api/videos"):].split("/") if p])
+            elif url.path == "/api/models":
+                from scripts.video_lab import available_models
+
+                self.send_json(200, list(available_models()))
+            elif site_file("index.html" if url.path == "/" else url.path) is not None:
+                path = site_file("index.html" if url.path == "/" else url.path)
+                self.send(200, path.read_bytes(), STATIC_TYPES[path.suffix])
             elif url.path in PAGES and PAGES[url.path].exists():
                 self.send(200, PAGES[url.path].read_bytes(), "text/html; charset=utf-8")
             elif url.path == "/api/health":
@@ -131,6 +221,8 @@ def make_handler(analyze, samples: dict[str, Path], port: int):
             if not self.local():
                 return
             url = urlparse(self.path)
+            if url.path == "/api/videos":
+                return self.upload_video(parse_qs(url.query))
             if url.path != "/api/analyze":
                 return self.send_json(404, {"error": "not found"})
             if not self.headers.get("Content-Type", "").startswith("image/"):
@@ -153,6 +245,22 @@ def make_handler(analyze, samples: dict[str, Path], port: int):
                 self.log_error("analysis failed: %r", exc)
                 self.send_json(500, {"error": "analysis failed, see the server log"})
 
+        def upload_video(self, query) -> None:
+            from scripts.video_lab import MAX_VIDEO_BYTES
+
+            if lab is None:
+                return self.send_json(503, {"error": "video lab is off"})
+            length = self.headers.get("Content-Length", "")
+            if not length.isdigit() or not 0 < int(length) <= MAX_VIDEO_BYTES:
+                return self.send_json(413, {"error": "video must be under 1 GB"})
+            get = lambda name, default: query.get(name, [default])[0]
+            try:
+                every = int(get("every", "1"))
+                job = lab.add(get("name", "clip.mp4"), self.rfile, int(length), get("model", ""), every)
+            except ValueError as exc:
+                return self.send_json(400, {"error": str(exc)})
+            self.send_json(200 if job["status"] != "failed" else 400, job)
+
         def log_message(self, text, *values):
             print(f"{self.log_date_time_string()} {text % values}", flush=True)
 
@@ -167,7 +275,7 @@ h1{margin:0;font-size:32px;letter-spacing:-.02em}p{margin:6px 0}.mute{color:var(
 button,.file{font:inherit;font-size:14px;padding:7px 13px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}.file:focus-within,button:focus-visible{outline:2px solid var(--go)}.file input{position:absolute;opacity:0;width:1px}
 #drop{border:2px dashed var(--line);border-radius:12px;padding:14px;background:var(--card)}#drop.over{border-color:var(--go)}img{width:100%;border-radius:8px;display:block;background:#000;min-height:120px}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.res div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}.res b{display:block;font-size:24px}.go{color:var(--go)}.stop{color:var(--stop)}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 10px 6px 0;border-top:1px solid var(--line)}a{color:inherit}
-</style></head><body><main><h1>Weeding Rover Live</h1><p class="mute">Real model, dry run. No hardware is connected. Images are not saved. <a href="/dashboard.html">Dashboard</a> · <a href="/demo.html">Demo</a></p><p class="mute" id="health">Connecting…</p>
+</style></head><body><main><h1>Weeding Rover Live</h1><p class="mute">Real model, dry run. No hardware is connected. Images are not saved. <a href="/video.html">Video lab</a> · <a href="/">Website</a> · <a href="/dashboard.html">Dashboard</a> · <a href="/demo.html">Demo</a></p><p class="mute" id="health">Connecting…</p>
 <div class="bar" id="samples"></div><div class="bar"><label class="file">Choose an image<input id="file" type="file" accept="image/png,image/jpeg"></label><label><input id="check" type="checkbox" checked> Unfamiliar-field check</label><label><input id="edge" type="checkbox" checked> Edge fix</label></div>
 <div id="drop"><img id="pic" alt="Model output"><p class="mute" id="msg">Pick a sample, or drop an image here.</p></div><div class="res" id="res"></div><div id="tab"></div>
 <p class="mute">Green is protected onion, red is weed. Trained on one field. On other fields it is unsafe without the check, and passing the check does not mean it is safe.</p></main><script>
@@ -190,11 +298,18 @@ def main() -> int:
     parser.add_argument("--samples", type=Path, default=Path("datasets"))
     parser.add_argument("--port", type=int, default=8090)
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--no-video-lab", action="store_true")
     args = parser.parse_args()
     analyze = Analyzer(args.weights, args.device)
     analyze(np.full((800, 1216, 3), 110, np.uint8), True, True)  # warm-up
-    handler = make_handler(analyze, find_samples(args.samples), args.port)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
+    # Take the port first: a second copy must fail here, before it touches any clip jobs.
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), BaseHTTPRequestHandler)
+    lab = None
+    if not args.no_video_lab:
+        from scripts.video_lab import VideoLab
+
+        lab = VideoLab()
+    server.RequestHandlerClass = make_handler(analyze, find_samples(args.samples), args.port, lab)
     print(f"Ready: http://127.0.0.1:{args.port}", flush=True)
     try:
         server.serve_forever()

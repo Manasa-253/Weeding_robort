@@ -50,9 +50,9 @@ def load_pair(root: Path, image_id: str) -> tuple[np.ndarray, np.ndarray]:
     return frame, resize_to_model(labels, cv2.INTER_NEAREST)
 
 
-def augment(frame, labels, size, rng):
+def augment(frame, labels, size, rng, log_scale=(-0.5, 0.6)):
     height, width = labels.shape
-    angle, scale = rng.uniform(-180, 180), float(np.exp(rng.uniform(-0.5, 0.6)))
+    angle, scale = rng.uniform(-180, 180), float(np.exp(rng.uniform(*log_scale)))
     if rng.random() < 0.6:  # bias crops toward vegetation, half of them weeds
         ys, xs = np.nonzero(labels == 2 if rng.random() < 0.5 else (labels > 0) & (labels < 255))
     else:

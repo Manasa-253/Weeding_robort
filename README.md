@@ -1,5 +1,16 @@
 # Weeding_robort
 
+For inaccurate crop predictions, follow the [training improvement guide](docs/training_improvement.md)
+before retraining. It covers annotation correction, independent dataset splits,
+controlled experiments, and model/zone-level evaluation.
+
+## Laptop demonstration
+
+Run `python3 -m scripts.demo_project` for an interactive desktop presentation
+using sample crop detections and the real targeting backend. No camera or AI
+dependencies are needed; Python with Tkinter is required.
+See [the presentation walkthrough](docs/demo.md).
+
 AI validation workspace for the Autonomous Precision Weed Extraction Rover.
 The current implementation focuses on the first AI phase: collect selected-crop
 images, annotate a small YOLO dataset, train a lightweight YOLO26 model, and

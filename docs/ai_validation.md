@@ -151,3 +151,38 @@ outside crop bounding boxes and the crop guard margin.
 It does not actuate servos yet. Camera calibration, vehicle speed, camera-to-tool
 offset, and extraction delay must be measured on the single-module MVP before a
 target event is sent to Arduino control code.
+
+## Detectors on the onion video
+
+`python -m scripts.onion_video --source VIDEO.mp4` runs every detector on every frame and
+shows one decision in the coloured bar:
+
+| Decision | Detector | Code |
+|---|---|---|
+| STOP | Person, animal or vehicle in view: COCO-pretrained YOLO11n | `ai_validation/safety.py` |
+| HOLD | Harsh sunlight, deep shadow, dim light | `ai_validation/vision_quality.py` |
+| HOLD | Blurred frame (sharpness under 80; training footage is 174 or more) | `ai_validation/frame_checks.py` |
+| HOLD | Unfamiliar scene, unlike the training footage | `ai_validation/familiarity.py` |
+| HOLD | Borderline scene: under the limit but stranger than every validation view | `ai_validation/frame_checks.py` |
+| HOLD | Model unsure on over 25% of plant-coloured pixels | `ai_validation/frame_checks.py` |
+| HOLD | Vegetation too dense, or invalid prediction | `ai_validation/weed_targeting.py` |
+| GO | Weed targets (white crosses) outside the onion guard | `ai_validation/weed_targeting.py` |
+
+frames.csv records the decision, reasons and each detector's value per frame.
+
+Setup, once per machine:
+
+```bash
+mkdir -p weights/safety
+curl -L -o weights/safety/yolo11n.pt \
+  https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt
+python -m scripts.build_onion_familiarity --model runs/onion/onion_safe/best.pt
+```
+
+Website video lab: `python -m scripts.serve`, open http://127.0.0.1:8090/video.html, drop clips
+in, pick the model and frame rate, and read the dashboard. Jobs live in `runs/video_lab/`.
+
+Limits: the safety model was not trained on this field and can miss a crouching person or
+a partly hidden animal, so it never replaces the hardware emergency stop. YOLO11n weights
+are AGPL-3.0. The unfamiliar-scene limit only says a frame looks like the training footage,
+not that the labels are right.

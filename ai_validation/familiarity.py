@@ -92,6 +92,9 @@ class FamiliarityCheck:
         self.mean, self.std = state["mean"].numpy(), state["std"].numpy()
         self.bank = state["bank"].numpy()
         self.limit = float(state["limit"])
+        # The limit is MARGIN x the worst validation score, so scores above 1 / margin are
+        # less familiar than anything validation covered, though still under the limit.
+        self.margin = float(state.get("margin", 1.0))
         if not np.isfinite(self.limit) or self.limit <= 0:
             raise ValueError("familiarity limit must be positive")
         self.tap = FeatureTap(segmenter)

@@ -81,22 +81,32 @@ def to_tensor(frame_bgr: np.ndarray) -> torch.Tensor:
     return torch.from_numpy(((rgb - MEAN) / STD).transpose(2, 0, 1).copy())
 
 
-def resize_to_model(frame: np.ndarray, interpolation=cv2.INTER_AREA) -> np.ndarray:
+def resize_to_model(
+    frame: np.ndarray, interpolation=cv2.INTER_AREA, width: int = MODEL_WIDTH
+) -> np.ndarray:
     """Scale to the model width; height is rounded to a multiple of 32."""
 
-    height = max(32, round(frame.shape[0] * MODEL_WIDTH / frame.shape[1] / 32) * 32)
-    return cv2.resize(frame, (MODEL_WIDTH, height), interpolation=interpolation)
+    height = max(32, round(frame.shape[0] * width / frame.shape[1] / 32) * 32)
+    return cv2.resize(frame, (width, height), interpolation=interpolation)
 
 
 class Segmenter:
     """Load a checkpoint and return class probabilities for BGR frames."""
 
-    def __init__(self, checkpoint: Path | str, device: str = "auto"):
-        self.device = pick_device(device)
+    width, half = MODEL_WIDTH, False
+
+    def __init__(self, checkpoint: Path | str, device: str = "auto", half: bool = False,
+                 width: int = MODEL_WIDTH):
+        if width < 32 or width % 32:
+            raise ValueError("width must be a multiple of 32")
+        self.device, self.width = pick_device(device), width
+        self.half = half and self.device != "cpu"  # half precision is slow on a CPU
         state = torch.load(str(checkpoint), map_location="cpu", weights_only=True)
         self.model = CropWeedNet()
         self.model.load_state_dict(state["model"])
         self.model.eval().to(self.device)
+        if self.half:
+            self.model.half()
         self.meta = {k: v for k, v in state.items() if k != "model"}
 
     def predict(self, frame_bgr: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -104,8 +114,9 @@ class Segmenter:
 
         if frame_bgr is None or frame_bgr.size == 0:
             raise ValueError("frame must not be empty")
-        scaled = resize_to_model(frame_bgr)
+        scaled = resize_to_model(frame_bgr, width=self.width)
+        tensor = to_tensor(scaled)[None].to(self.device)
         with torch.inference_mode():
-            logits = self.model(to_tensor(scaled)[None].to(self.device))
+            logits = self.model(tensor.half() if self.half else tensor)
             probabilities = logits.float().softmax(1)[0].cpu().numpy()
         return scaled, probabilities
