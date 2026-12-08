@@ -1,0 +1,254 @@
+{
+  "args": {
+    "data": "datasets/onion",
+    "only": "['fc_final']",
+    "lincoln": "True",
+    "lincoln_data": "datasets/external/lincoln_onion",
+    "fold": "4",
+    "init": "None",
+    "baseline": "weights/crop_weed/lincoln_fold4/best.pt",
+    "steps": "2500",
+    "batch": "8",
+    "size": "384",
+    "lr": "0.0006",
+    "seed": "0",
+    "eval_every": "250",
+    "max_val": "34",
+    "device": "auto",
+    "out": "runs/onion/final"
+  },
+  "images": {
+    "fc_final": {
+      "train": 154,
+      "val": 34,
+      "test": 36
+    },
+    "lincoln": {
+      "test": 4,
+      "val": 4,
+      "train": 12
+    }
+  },
+  "history": [
+    {
+      "step": 250,
+      "loss": 1.4068,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.3,
+          "weed_iou": null,
+          "onion_precision": 0.3097,
+          "onion_recall": 0.9054
+        },
+        "lincoln": {
+          "onion_iou": 0.2591,
+          "weed_iou": 0.3205,
+          "onion_precision": 0.2912,
+          "onion_recall": 0.7016
+        }
+      },
+      "seconds": 160
+    },
+    {
+      "step": 500,
+      "loss": 1.391,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.2135,
+          "weed_iou": null,
+          "onion_precision": 0.25,
+          "onion_recall": 0.5943
+        },
+        "lincoln": {
+          "onion_iou": 0.3174,
+          "weed_iou": 0.3515,
+          "onion_precision": 0.4117,
+          "onion_recall": 0.5807
+        }
+      },
+      "seconds": 325
+    },
+    {
+      "step": 750,
+      "loss": 1.1202,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.3934,
+          "weed_iou": null,
+          "onion_precision": 0.4193,
+          "onion_recall": 0.8646
+        },
+        "lincoln": {
+          "onion_iou": 0.215,
+          "weed_iou": 0.2915,
+          "onion_precision": 0.2258,
+          "onion_recall": 0.8182
+        }
+      },
+      "seconds": 503
+    },
+    {
+      "step": 1000,
+      "loss": 1.1099,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.3753,
+          "weed_iou": null,
+          "onion_precision": 0.3875,
+          "onion_recall": 0.9223
+        },
+        "lincoln": {
+          "onion_iou": 0.288,
+          "weed_iou": 0.4552,
+          "onion_precision": 0.312,
+          "onion_recall": 0.7892
+        }
+      },
+      "seconds": 665
+    },
+    {
+      "step": 1250,
+      "loss": 0.7818,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.3883,
+          "weed_iou": null,
+          "onion_precision": 0.4021,
+          "onion_recall": 0.9191
+        },
+        "lincoln": {
+          "onion_iou": 0.2926,
+          "weed_iou": 0.5241,
+          "onion_precision": 0.3156,
+          "onion_recall": 0.8001
+        }
+      },
+      "seconds": 832
+    },
+    {
+      "step": 1500,
+      "loss": 0.6559,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.591,
+          "weed_iou": null,
+          "onion_precision": 0.6903,
+          "onion_recall": 0.8043
+        },
+        "lincoln": {
+          "onion_iou": 0.3678,
+          "weed_iou": 0.5025,
+          "onion_precision": 0.4742,
+          "onion_recall": 0.6211
+        }
+      },
+      "seconds": 1007
+    },
+    {
+      "step": 1750,
+      "loss": 0.7552,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.6247,
+          "weed_iou": null,
+          "onion_precision": 0.6851,
+          "onion_recall": 0.8762
+        },
+        "lincoln": {
+          "onion_iou": 0.3347,
+          "weed_iou": 0.611,
+          "onion_precision": 0.3582,
+          "onion_recall": 0.8365
+        }
+      },
+      "seconds": 1178
+    },
+    {
+      "step": 2000,
+      "loss": 0.5756,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.6292,
+          "weed_iou": null,
+          "onion_precision": 0.7009,
+          "onion_recall": 0.8601
+        },
+        "lincoln": {
+          "onion_iou": 0.374,
+          "weed_iou": 0.6147,
+          "onion_precision": 0.4306,
+          "onion_recall": 0.74
+        }
+      },
+      "seconds": 1344
+    },
+    {
+      "step": 2250,
+      "loss": 0.8391,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.6368,
+          "weed_iou": null,
+          "onion_precision": 0.7097,
+          "onion_recall": 0.8612
+        },
+        "lincoln": {
+          "onion_iou": 0.3804,
+          "weed_iou": 0.6162,
+          "onion_precision": 0.4347,
+          "onion_recall": 0.7528
+        }
+      },
+      "seconds": 1516
+    },
+    {
+      "step": 2500,
+      "loss": 0.9506,
+      "val_iou": {
+        "fc_final": {
+          "onion_iou": 0.5626,
+          "weed_iou": null,
+          "onion_precision": 0.6097,
+          "onion_recall": 0.8795
+        },
+        "lincoln": {
+          "onion_iou": 0.3764,
+          "weed_iou": 0.6167,
+          "onion_precision": 0.4207,
+          "onion_recall": 0.7813
+        }
+      },
+      "seconds": 1694
+    }
+  ],
+  "test": {
+    "new": {
+      "fc_final": {
+        "onion_iou": 0.6874,
+        "weed_iou": null,
+        "onion_precision": 0.7949,
+        "onion_recall": 0.8356
+      },
+      "lincoln": {
+        "onion_iou": 0.3803,
+        "weed_iou": 0.5883,
+        "onion_precision": 0.4375,
+        "onion_recall": 0.744
+      }
+    },
+    "old": {
+      "fc_final": {
+        "onion_iou": 0.1148,
+        "weed_iou": null,
+        "onion_precision": 0.5891,
+        "onion_recall": 0.1248
+      },
+      "lincoln": {
+        "onion_iou": 0.4074,
+        "weed_iou": 0.6488,
+        "onion_precision": 0.4478,
+        "onion_recall": 0.8189
+      }
+    }
+  }
+}

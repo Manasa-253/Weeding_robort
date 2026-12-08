@@ -1,0 +1,86 @@
+[
+  {
+    "filename": "sample-onion-field.webm",
+    "label": "Onion field",
+    "run": "pixabay_onion_field",
+    "outcome": {
+      "frames": 180,
+      "decisions": {
+        "HOLD": 180
+      },
+      "onion_min": 20,
+      "onion_max": 44,
+      "frequent_reason": "unfamiliar scene; vegetation too dense"
+    }
+  },
+  {
+    "filename": "sample-onion-harvest.webm",
+    "label": "Onion harvest",
+    "run": "real_onion_field_harvest",
+    "outcome": {
+      "frames": 262,
+      "decisions": {
+        "STOP": 262
+      },
+      "onion_min": 3,
+      "onion_max": 35,
+      "frequent_reason": "person in view"
+    }
+  },
+  {
+    "filename": "sample-onion-garden.webm",
+    "label": "Onion garden",
+    "run": "web_vz_onion_garden",
+    "outcome": {
+      "frames": 50,
+      "decisions": {
+        "HOLD": 50
+      },
+      "onion_min": 9,
+      "onion_max": 16,
+      "frequent_reason": "blurred"
+    }
+  },
+  {
+    "filename": "sample-onion-watering.webm",
+    "label": "Watering onion shoots",
+    "run": "web_vz_onion_shoots_watering",
+    "outcome": {
+      "frames": 60,
+      "decisions": {
+        "HOLD": 60
+      },
+      "onion_min": 23,
+      "onion_max": 39,
+      "frequent_reason": "unfamiliar scene"
+    }
+  },
+  {
+    "filename": "sample-onion-flowers.webm",
+    "label": "Onion flowers",
+    "run": "web_usda_onion_flowers",
+    "outcome": {
+      "frames": 60,
+      "decisions": {
+        "HOLD": 60
+      },
+      "onion_min": 1,
+      "onion_max": 1,
+      "frequent_reason": "deep shadow; vegetation too dense"
+    }
+  },
+  {
+    "filename": "sample-onion-bed.webm",
+    "label": "Onion bed",
+    "run": "web_vz_onion_bed_field",
+    "outcome": {
+      "frames": 120,
+      "decisions": {
+        "HOLD": 120
+      },
+      "onion_min": 7,
+      "onion_max": 26,
+      "frequent_reason": "unfamiliar scene"
+    }
+  }
+]

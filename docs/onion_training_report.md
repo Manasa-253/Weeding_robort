@@ -2,6 +2,10 @@
 
 25 November 2026, status at 19:40. The five-run batch is finished; the final model is training.
 
+The [archived run records](prototype/results/onion/) contain training arguments,
+split counts, and logged history for the cross-validation run, five experiments,
+final model, all-footage model, and onion-safe model described below.
+
 ## Where it is being trained
 
 Everything runs locally on this MacBook. No cloud service is used and no images are

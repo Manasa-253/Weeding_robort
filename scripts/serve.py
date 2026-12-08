@@ -2,11 +2,12 @@
 
   python -m scripts.serve            # then open http://127.0.0.1:8090
 
-  /                 the project website (website/dist)
+  /                 the operations console
+  /index.html       the original project website (website/dist)
   /video.html       video lab: upload onion clips, see every detector in a dashboard
   /live             one image at a time
 
-Images stay in memory and are never saved. Nothing here drives hardware.
+Operations captures are saved only on request. Nothing here drives hardware.
 """
 
 from __future__ import annotations
@@ -30,6 +31,17 @@ MAX_BYTES = 25_000_000
 PAGES = {"/dashboard.html": Path("docs/prototype/dashboard.html"),
          "/demo.html": Path("docs/prototype/demo.html")}
 SITE = Path("website/dist")
+OPERATIONS_SITE = Path(__file__).resolve().parent.parent / "rover" / "web"
+VIDEO_DIRECTORY = OPERATIONS_SITE.parent.parent
+MEDIA_DIRECTORY = OPERATIONS_SITE.parent / "media"
+RECORDINGS = json.loads((MEDIA_DIRECTORY / "recordings.json").read_text())
+SAMPLE_VIDEOS = {recording["filename"] for recording in RECORDINGS}
+TESTED_VIDEOS = {
+    "tested_onion_field.mp4": ("Onion field · tested MP4", "video/mp4"),
+    "tested_onion_field_playback.webm": ("Onion field · tested WebM", "video/webm"),
+    "tested_real_onion_harvest.webm": ("Onion harvest · tested WebM", "video/webm"),
+}
+
 STATIC_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
                 ".js": "text/javascript; charset=utf-8", ".json": "application/json",
                 ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg"}
@@ -95,7 +107,7 @@ def find_samples(root: Path) -> dict[str, Path]:
     return {k: p for k, p in found.items() if p.exists()}
 
 
-def make_handler(analyze, samples: dict[str, Path], port: int, lab=None):
+def make_handler(analyze, samples: dict[str, Path], port: int, lab=None, operations=None):
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Handler(BaseHTTPRequestHandler):
@@ -187,6 +199,27 @@ def make_handler(analyze, samples: dict[str, Path], port: int, lab=None):
             if not self.local():
                 return
             url = urlparse(self.path)
+            if operations and url.path == "/api/tested-videos":
+                return self.send_json(200, [
+                    {**recording, "url": f"/tested-videos/{recording['filename']}"}
+                    for recording in RECORDINGS
+                    if (MEDIA_DIRECTORY / recording["filename"]).is_file()
+                ])
+            if operations and url.path.startswith("/tested-videos/"):
+                name = url.path.removeprefix("/tested-videos/")
+                if name in SAMPLE_VIDEOS:
+                    clip = MEDIA_DIRECTORY / name
+                    if clip.is_file():
+                        return self.send_file(clip, "video/webm")
+                clip = VIDEO_DIRECTORY / name
+                if name in TESTED_VIDEOS and clip.is_file():
+                    return self.send_file(clip, TESTED_VIDEOS[name][1])
+                return self.send_json(404, {"error": "Tested video unavailable"})
+            if operations and url.path.startswith("/api/ops/"):
+                return operations.dispatch(self, url, parse_qs(url.query))
+            if operations and url.path in ("/", "/operations.html", "/operations.css", "/operations.js"):
+                asset = OPERATIONS_SITE / ("operations.html" if url.path == "/" else url.path[1:])
+                return self.send(200, asset.read_bytes(), STATIC_TYPES[asset.suffix])
             if url.path == "/live":
                 self.send(200, PAGE.encode(), "text/html; charset=utf-8")
             elif url.path == "/" and site_file("index.html") is None:
@@ -221,6 +254,8 @@ def make_handler(analyze, samples: dict[str, Path], port: int, lab=None):
             if not self.local():
                 return
             url = urlparse(self.path)
+            if operations and url.path.startswith("/api/ops/"):
+                return operations.dispatch(self, url, parse_qs(url.query), post=True)
             if url.path == "/api/videos":
                 return self.upload_video(parse_qs(url.query))
             if url.path != "/api/analyze":
@@ -300,8 +335,26 @@ def main() -> int:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--no-video-lab", action="store_true")
     args = parser.parse_args()
-    analyze = Analyzer(args.weights, args.device)
-    analyze(np.full((800, 1216, 3), 110, np.uint8), True, True)  # warm-up
+    from rover.api import Operations
+
+    class LegacyAnalyzer:
+        def __init__(self):
+            self.lock = threading.Lock()
+            self.instance = None
+
+        def info(self):
+            if self.instance is not None:
+                return self.instance.info()
+            return {"model": args.weights.name if (args.weights / "best.pt").exists() else "unavailable",
+                    "device": args.device, "hardware": "none (dry run)"}
+
+        def __call__(self, *values):
+            with self.lock:
+                if self.instance is None:
+                    self.instance = Analyzer(args.weights, args.device)
+            return self.instance(*values)
+
+    analyze = LegacyAnalyzer()
     # Take the port first: a second copy must fail here, before it touches any clip jobs.
     server = ThreadingHTTPServer(("127.0.0.1", args.port), BaseHTTPRequestHandler)
     lab = None
@@ -309,7 +362,7 @@ def main() -> int:
         from scripts.video_lab import VideoLab
 
         lab = VideoLab()
-    server.RequestHandlerClass = make_handler(analyze, find_samples(args.samples), args.port, lab)
+    server.RequestHandlerClass = make_handler(analyze, find_samples(args.samples), args.port, lab, Operations())
     print(f"Ready: http://127.0.0.1:{args.port}", flush=True)
     try:
         server.serve_forever()

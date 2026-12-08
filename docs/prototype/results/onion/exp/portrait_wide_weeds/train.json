@@ -1,0 +1,81 @@
+{
+  "args": {
+    "data": "datasets/onion",
+    "only": "['loo_portrait_weeds']",
+    "lincoln": "True",
+    "lincoln_data": "datasets/external/lincoln_onion",
+    "fold": "4",
+    "init": "None",
+    "baseline": "weights/crop_weed/lincoln_fold4/best.pt",
+    "steps": "1500",
+    "batch": "8",
+    "size": "384",
+    "lr": "0.0006",
+    "seed": "0",
+    "eval_every": "500",
+    "max_val": "60",
+    "log_scale": "[-1.0, 1.1]",
+    "fixed": "True",
+    "device": "auto",
+    "out": "runs/onion/exp/portrait_wide_weeds"
+  },
+  "images": {
+    "loo_portrait_weeds": {
+      "train": 114,
+      "val": 0,
+      "test": 74
+    },
+    "lincoln": {
+      "test": 4,
+      "val": 4,
+      "train": 12
+    }
+  },
+  "history": [
+    {
+      "step": 500,
+      "loss": 1.4604,
+      "seconds": 373
+    },
+    {
+      "step": 1000,
+      "loss": 0.3918,
+      "seconds": 760
+    },
+    {
+      "step": 1500,
+      "loss": 0.6465,
+      "seconds": 1173
+    }
+  ],
+  "test": {
+    "new": {
+      "loo_portrait_weeds": {
+        "onion_iou": 0.5549,
+        "weed_iou": null,
+        "onion_precision": 0.6607,
+        "onion_recall": 0.7761
+      },
+      "lincoln": {
+        "onion_iou": 0.3797,
+        "weed_iou": 0.6125,
+        "onion_precision": 0.436,
+        "onion_recall": 0.7464
+      }
+    },
+    "old": {
+      "loo_portrait_weeds": {
+        "onion_iou": 0.1151,
+        "weed_iou": null,
+        "onion_precision": 0.619,
+        "onion_recall": 0.1239
+      },
+      "lincoln": {
+        "onion_iou": 0.4074,
+        "weed_iou": 0.6488,
+        "onion_precision": 0.4478,
+        "onion_recall": 0.8189
+      }
+    }
+  }
+}
