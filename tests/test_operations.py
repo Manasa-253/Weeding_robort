@@ -28,6 +28,7 @@ def ops(tmp_path, monkeypatch):
     monkeypatch.setenv("ROVER_DB", str(tmp_path / "rover.db"))
     monkeypatch.delenv("ROVER_MODEL", raising=False)
     monkeypatch.delenv("ROVER_EVALUATION", raising=False)
+    monkeypatch.setattr("rover.api.DEFAULT_MODELS", ())
     return Operations()
 
 
@@ -76,6 +77,26 @@ def test_model_missing_and_artifacts(ops, tmp_path):
     evaluation = call(ops, "evaluation")[1]
     assert evaluation["validation"]["metrics/mAP50(M)"] == .43
     assert evaluation["test"]["mask_mAP50"] == .41
+
+
+def test_unet_checkpoint_detects_onion_regions(ops, tmp_path):
+    import torch
+
+    from ai_validation.segmentation import CropWeedNet
+
+    net = CropWeedNet()
+    torch.nn.init.zeros_(net.head.weight)
+    with torch.no_grad():
+        net.head.bias.copy_(torch.tensor([0., 5., 0.]))  # every pixel is onion
+    torch.save({"model": net.state_dict()}, tmp_path / "best.pt")
+    weights = str(tmp_path / "best.pt")
+    assert call(ops, "settings", {**ops.settings, "weights": weights, "device": "cpu"})[0] == 200
+    assert "U-Net" in call(ops, "status")[1]["model"]
+    frame = cv2.imencode(".png", np.full((96, 128, 3), 90, np.uint8))[1].tobytes()
+    status, output = call(ops, "infer?source=camera", frame, "image/png")
+    assert status == 200 and output["count"] == 1
+    assert output["instances"][0]["confidence"] > .9
+    assert output["instances"][0]["box"][2] <= 128 and output["protection"]
 
 
 def test_simulation_interlocks(ops, monkeypatch):

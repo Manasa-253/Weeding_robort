@@ -17,6 +17,10 @@ from rover.control import Simulator
 from rover.storage import Store, now
 from rover.vision import OnionModel, result, sample
 
+# Used when no checkpoint is configured: the onion-safe U-Net first (see scripts/onion_video.py).
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_MODELS = ("runs/onion/onion_safe/best.pt", "runs/onion/all_footage/best.pt")
+
 DEFAULTS = dict(weights="", evaluation="", confidence=.35, image_size=640, device="",
                 camera="", width=1280, height=720, fps=15, battery_cutoff=15,
                 log_errors=True, controller_notes="")
@@ -34,11 +38,18 @@ class Operations:
         self.frames = OrderedDict()
         self.last_inference = None
         self.sequence = 0
-        if self.settings["weights"]:
+        weights = self.settings["weights"] or self.default_weights()
+        if weights:
             try:
-                self.model.load(self.settings["weights"])
+                self.model.load(weights, self.settings["device"])
             except Exception as exc:
+                self.model.status = f"Model failed to load: {exc}"[:300]
                 self.error(exc)
+
+    @staticmethod
+    def default_weights():
+        return next((str(PROJECT_ROOT / path) for path in DEFAULT_MODELS
+                     if (PROJECT_ROOT / path).is_file()), "")
 
     def error(self, exc):
         if self.settings["log_errors"]:
@@ -64,10 +75,12 @@ class Operations:
         if type(data["log_errors"]) is not bool:
             raise ValueError("Invalid logging setting")
         candidate = self.model
-        if data["weights"] != self.settings["weights"] or self.model.model is None:
+        if (data["weights"] != self.settings["weights"] or data["device"] != self.settings["device"]
+                or self.model.model is None):
             candidate = OnionModel()
-            if data["weights"]:
-                candidate.load(data["weights"])
+            weights = data["weights"] or self.default_weights()
+            if weights:
+                candidate.load(weights, data["device"])
         self.store.configure(data)
         self.settings = data
         self.model = candidate
@@ -145,6 +158,7 @@ class Operations:
             return self.store.overview()
         if route == "status":
             return dict(model=self.model.status, version=self.model.version, model_bytes=self.model.size,
+                        model_ready=self.model.model is not None, active_weights=self.model.path,
                         rover=self.sim.status(),
                         last_inference=self.last_inference)
         if route == "settings":

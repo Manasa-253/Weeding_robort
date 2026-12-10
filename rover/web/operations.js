@@ -103,8 +103,9 @@ function chart(id, points, bars = false, tick = String) {
 }
 
 async function status() {
-    const {rover, model, last_inference: timestamp} = await request("status");
+    const {rover, model, active_weights: weights, last_inference: timestamp} = await request("status");
     show("model-status", model);
+    show("vision-model", weights ? model + " · " + weights : model);
     show("last-inference", date(timestamp));
     show("overview-mode", rover.mode);
     show("overview-battery", rover.battery + "%");
@@ -222,10 +223,13 @@ async function connect() {
             show("vision-message", "Camera disconnected. Reconnect or choose a different source.");
         }, {once: true});
         await video.play();
+        if (turn !== generation) return;
         await cameraState("connected");
+        if (turn !== generation) return;
         show("source", "Live browser camera");
         paint();
-        await devices();
+        show("vision-message", "Camera connected. Select Start inference.");
+        devices().catch(error => notify(error.message, true));
     } catch (error) {
         disconnect();
         await cameraState("error");
@@ -267,7 +271,10 @@ async function frameBlob() {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext("2d").drawImage(video, 0, 0);
-    return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .88));
+    return new Promise((resolve, reject) => canvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error("Could not encode the video frame"));
+    }, "image/jpeg", .88));
 }
 
 async function infer(turn, blob) {
@@ -290,7 +297,9 @@ async function infer(turn, blob) {
         show("vision-ms", output.latency_ms === null ? "Synthetic frame" : output.latency_ms + " ms");
         show("vision-fps", output.latency_ms > 0 ? (1000 / output.latency_ms).toFixed(1) : "—");
         show("resolution", output.width + " × " + output.height);
-        show("vision-message", output.reason);
+        const detection = output.count === 0 ? "No onions detected in this frame." :
+            output.count + (output.count === 1 ? " onion detected." : " onions detected.");
+        show("vision-message", detection + " " + output.reason);
         if (source !== "simulation") show("last-inference", date(output.timestamp));
         $("confidences").replaceChildren(...output.instances.map(instance =>
             node("li", instance.label + " · " + (100 * instance.confidence).toFixed(1) + "%")));
@@ -299,15 +308,26 @@ async function infer(turn, blob) {
     }
 }
 
-function loop() {
+async function loop() {
     stop();
+    const turn = generation;
     if (source === "video" && video.ended) { video.currentTime = 0; video.play().catch(error => notify(error.message, true)); }
     if (!["camera", "video", "simulation"].includes(source)) throw new Error("Choose a camera, video or demo frame source");
-    const turn = generation;
+    if (source !== "simulation") {
+        const {model_ready: ready, model} = await request("status");
+        if (turn !== generation) return;
+        if (!ready) {
+            show("vision-message", model + ". Check the checkpoint in Settings, then restart inference.");
+            if (uploadOutcome && !uploadOutcome.frames) show("video-outcome", "No inference results · " + model);
+            return;
+        }
+    }
+    show("vision-message", "Waiting for the first inference result.");
     const tick = async () => {
         if (turn !== generation) return;
         try {
-            if (!pending && (source === "simulation" || !video.ended && (!video.paused || !capture))) {
+            if (!pending && (source === "simulation" ||
+                video.readyState >= 2 && !video.ended && (!video.paused || !capture))) {
                 await infer(turn, source === "simulation" ? null : await frameBlob());
             }
             if (turn === generation && (source === "simulation" || !video.ended)) {
@@ -327,7 +347,7 @@ function simulate() {
     disconnect();
     source = "simulation";
     show("source", "Simulation · synthetic frames");
-    loop();
+    return loop();
 }
 
 async function loadCapture(id) {
@@ -420,7 +440,7 @@ click("theme", async () => {
 });
 document.documentElement.dataset.theme = localStorage.getItem("rover-theme") ||
     (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-click("demo", () => { location.hash = "vision"; simulate(); });
+click("demo", () => { location.hash = "vision"; return simulate(); });
 click("simulate", simulate);
 click("play-tested", playRecording);
 click("devices", devices);
@@ -447,7 +467,7 @@ $("upload-media").onchange = action(async event => {
         show("video-outcome", "Waiting for the first inference result.");
         paint();
         await video.play();
-        loop();
+        await loop();
     } else if (["image/jpeg", "image/png"].includes(file.type)) {
         source = "image";
         show("source", "Uploaded image");
