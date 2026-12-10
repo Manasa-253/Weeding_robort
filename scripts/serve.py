@@ -210,7 +210,7 @@ def make_handler(analyze, samples: dict[str, Path], port: int, lab=None, operati
                 if name in SAMPLE_VIDEOS:
                     clip = MEDIA_DIRECTORY / name
                     if clip.is_file():
-                        return self.send_file(clip, "video/webm")
+                        return self.send_file(clip, "video/mp4" if clip.suffix == ".mp4" else "video/webm")
                 clip = VIDEO_DIRECTORY / name
                 if name in TESTED_VIDEOS and clip.is_file():
                     return self.send_file(clip, TESTED_VIDEOS[name][1])

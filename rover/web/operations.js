@@ -256,9 +256,10 @@ async function playRecording() {
     const decisions = Object.entries(outcome.decisions).map(([name, count]) => name + " " + count);
     const reason = outcome.frequent_reason?.replaceAll("_", " ");
     show("video-outcome", [
-        "Recorded research dry run", outcome.frames + " sampled frames", ...decisions,
+        "Clean footage measured with " + (recording.model || "the dashboard model"), outcome.frames + " sampled frames", ...decisions,
         outcome.onion_min + "–" + outcome.onion_max + " predicted onion regions per frame",
-        reason && "Most frequent recorded reason: " + reason, "Physical actuation disabled"
+        outcome.unfamiliarity_median != null && "Median unfamiliarity " + outcome.unfamiliarity_median + " (limit 0.87)",
+        reason && "Most frequent recorded reason: " + reason, recording.credit, "Physical actuation disabled"
     ].filter(Boolean).join(" · "));
     show("source", "Prerecorded · saved footage");
     paint();
@@ -294,6 +295,9 @@ async function infer(turn, blob) {
         }
         paint();
         show("count", output.count);
+        show("weed-count", output.weed_count ?? "—");
+        show("familiarity", output.familiarity == null ? "—" :
+            output.familiarity + (output.familiarity > .87 ? " · unfamiliar" : " · familiar"));
         show("vision-ms", output.latency_ms === null ? "Synthetic frame" : output.latency_ms + " ms");
         show("vision-fps", output.latency_ms > 0 ? (1000 / output.latency_ms).toFixed(1) : "—");
         show("resolution", output.width + " × " + output.height);
@@ -372,8 +376,32 @@ async function history() {
     }), "No captures match the selected filters.");
 }
 
+function unetEvaluation(result) {
+    const score = key => result.validation?.[key]?.toFixed(3);
+    const images = Object.entries(result.images || {}).map(([source, split]) =>
+        source + " " + Object.entries(split).map(([name, count]) => name + " " + count).join("/")).join(" · ");
+    show("eval-subtitle", "Onion U-Net · " + result.artifact + (images ? " · images: " + images : ""));
+    const tiles = [["Onion IoU (held-out)", score("onion_iou")], ["Onion precision (held-out)", score("onion_precision")],
+        ["Onion recall (held-out)", score("onion_recall")], ["Weed IoU (held-out)", score("weed_iou")]];
+    $("eval-metrics").replaceChildren(...tiles.map(([label, value]) => {
+        const tile = node("article");
+        tile.append(node("small", label), node("strong", value || "Not available"));
+        return tile;
+    }));
+    const points = (result.history || []).map(row => [row.step, row.loss]).filter(row => row.every(Number.isFinite));
+    chart("training", points);
+    show("training-detail", points.length ? "Training loss by step (lower is better)" : "Not available");
+    const test = Object.entries(result.test || {});
+    $("test-metrics").replaceChildren(...(test.length ? test.map(([key, value]) =>
+        node("li", key.replaceAll("_", " ") + " · " + value)) : [node("li", "Not available")]));
+    $("matrix-empty").hidden = false;
+    $("matrix").hidden = true;
+}
+
 async function evaluation() {
     const result = await request("evaluation");
+    if (result.kind === "unet") return unetEvaluation(result);
+    show("eval-subtitle", "Metrics from the configured Ultralytics training run.");
     const metrics = [["Mask precision", "metrics/precision(M)"], ["Mask recall", "metrics/recall(M)"],
         ["Mask mAP50", "metrics/mAP50(M)"], ["Mask mAP50–95", "metrics/mAP50-95(M)"],
         ["Box precision", "metrics/precision(B)"], ["Box recall", "metrics/recall(B)"],

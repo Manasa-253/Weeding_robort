@@ -97,6 +97,16 @@ def test_unet_checkpoint_detects_onion_regions(ops, tmp_path):
     assert status == 200 and output["count"] == 1
     assert output["instances"][0]["confidence"] > .9
     assert output["instances"][0]["box"][2] <= 128 and output["protection"]
+    assert output["weed_count"] == 0 and output["weeds"] == []
+    assert call(ops, "evaluation")[1] == {}
+    (tmp_path / "train.json").write_text(json.dumps({
+        "images": {"lincoln": {"train": 12, "test": 4}},
+        "history": [{"step": 250, "loss": 1.4}, {"step": 500, "loss": 1.2}],
+        "test": {"new": {"lincoln": {"onion_iou": .33, "weed_iou": .53}}}}))
+    evaluation = call(ops, "evaluation")[1]
+    assert evaluation["kind"] == "unet" and evaluation["validation"]["onion_iou"] == .33
+    assert evaluation["test"]["lincoln weed_iou (this model)"] == .53
+    assert [row["step"] for row in evaluation["history"]] == [250, 500]
 
 
 def test_simulation_interlocks(ops, monkeypatch):

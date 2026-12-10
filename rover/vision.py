@@ -20,8 +20,19 @@ def jpeg(frame):
 
 
 def result(frame, instances, elapsed, model, source,
-           reason="Validated weed targeting unavailable", familiarity=None):
+           reason="Validated weed targeting unavailable", familiarity=None, weeds=None):
     annotated = frame.copy()
+    if weeds:
+        weed_mask = np.zeros(frame.shape[:2], np.uint8)
+        for item in weeds:
+            points = np.asarray(item["polygon"], np.int32)
+            if len(points) >= 3:
+                cv2.fillPoly(weed_mask, [points], 255)
+        weed_tint = annotated.copy()
+        weed_tint[weed_mask > 0] = (60, 60, 235)
+        cv2.addWeighted(weed_tint, .35, annotated, .65, 0, annotated)
+        outline, _ = cv2.findContours(weed_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(annotated, outline, -1, (60, 60, 235), 1, cv2.LINE_AA)
     mask = np.zeros(frame.shape[:2], np.uint8)
     for item in instances:
         points = np.asarray(item["polygon"], np.int32)
@@ -40,6 +51,7 @@ def result(frame, instances, elapsed, model, source,
     h, w = frame.shape[:2]
     return dict(source=source, model=model, width=w, height=h, count=len(instances),
                 latency_ms=elapsed, instances=instances,
+                weed_count=None if weeds is None else len(weeds), weeds=weeds or [],
                 protection=[c.reshape(-1, 2).tolist() for c in contours],
                 decision="hold", reason=reason, familiarity=familiarity,
                 original=jpeg(frame), annotated=jpeg(annotated))
@@ -94,6 +106,12 @@ class OnionModel:
                 from ai_validation.familiarity import FamiliarityCheck
 
                 self.check = FamiliarityCheck.load(segmenter, check)
+                self._bank = [torch.from_numpy(value).to(segmenter.device)
+                              for value in (self.check.bank, self.check.mean, self.check.std)]
+            # Warm up once so the first camera frame is not several times slower.
+            segmenter.predict(np.zeros((360, 640, 3), np.uint8))
+            if self.check is not None:
+                self._familiarity()
         else:
             from ultralytics import YOLO
 
@@ -118,9 +136,10 @@ class OnionModel:
         start = perf_counter()
         extra = {}
         if self.kind == "unet":
-            instances = self._unet(frame, settings["confidence"])
+            instances, weeds = self._unet(frame, settings["confidence"])
+            extra["weeds"] = weeds
             if self.check is not None:
-                score = self.check.score()
+                score = self._familiarity()
                 # Above 1 / margin the frame is less familiar than anything validation covered:
                 # the same line scripts/onion_video.py uses to hold.
                 extra["familiarity"] = round(score, 3) if np.isfinite(score) else None
@@ -130,39 +149,63 @@ class OnionModel:
                                        "onion fields the model was trained on, so no onions are "
                                        f"reported ({len(instances)} raw regions hidden)")
                     instances = []
+                    extra["weeds"] = []
         else:
             instances = self._ultralytics(frame, settings)
         elapsed = round((perf_counter() - start) * 1000, 2)
         return result(frame, instances, elapsed, self.version, source, **extra)
 
+    def _familiarity(self):
+        """FamiliarityCheck.score on the model's device with matrix-multiply distances:
+        the same scores to four decimals, about 30 ms on Apple GPU instead of about 230 ms."""
+        import torch
+        from ai_validation.familiarity import NEIGHBOURS
+
+        tiles = self.check.tap.tiles()
+        if not len(tiles) or not np.isfinite(tiles).all():
+            return float("inf")
+        bank, mean, std = self._bank
+        scaled = (torch.from_numpy(tiles).to(bank.device) - mean) / std
+        nearest = torch.cdist(scaled, bank).topk(min(NEIGHBOURS, len(bank)), dim=1,
+                                                  largest=False).values[:, -1]
+        return float((nearest / np.sqrt(scaled.shape[1])).mean().cpu()) / self.check.limit
+
     def _unet(self, frame, minimum_confidence):
+        """Return (onion instances, weed regions) in frame coordinates."""
         from ai_validation.segmentation import MODEL_WIDTH
 
         scaled, probabilities = self.model.predict(frame)
-        onion = probabilities[1]
-        mask = ((probabilities.argmax(0) == 1) & (onion >= self.PIXEL_THRESHOLD)).astype(np.uint8)
-        sx, sy = frame.shape[1] / scaled.shape[1], frame.shape[0] / scaled.shape[0]
+        label = probabilities.argmax(0)
+        scale = (frame.shape[1] / scaled.shape[1], frame.shape[0] / scaled.shape[0])
         minimum = max(4, int(self.MIN_AREA * (scaled.shape[1] / MODEL_WIDTH) ** 2))
+        onions, weeds = (self._regions(label, probabilities[index], index, name, scale, minimum,
+                                       minimum_confidence)
+                         for index, name in ((1, "onion"), (2, "weed")))
+        return onions, weeds
+
+    def _regions(self, label, probability, index, name, scale, minimum, minimum_confidence):
+        mask = ((label == index) & (probability >= self.PIXEL_THRESHOLD)).astype(np.uint8)
+        sx, sy = scale
         count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
-        instances = []
-        for index in range(1, count):
-            if stats[index, cv2.CC_STAT_AREA] < minimum:
+        regions = []
+        for component_index in range(1, count):
+            if stats[component_index, cv2.CC_STAT_AREA] < minimum:
                 continue
-            component = labels == index
-            confidence = float(onion[component].mean())
+            component = labels == component_index
+            confidence = float(probability[component].mean())
             if confidence < minimum_confidence:
                 continue
             contours, _ = cv2.findContours(component.astype(np.uint8), cv2.RETR_EXTERNAL,
                                            cv2.CHAIN_APPROX_SIMPLE)
             outline = cv2.approxPolyDP(max(contours, key=cv2.contourArea), 1.5, True).reshape(-1, 2)
             polygon = (outline * (sx, sy)).round(1)
-            x, y, w, h = stats[index, :4]
-            instances.append(dict(label="onion", polygon=polygon.tolist(),
-                                  box=[round(x * sx, 1), round(y * sy, 1),
-                                       round((x + w) * sx, 1), round((y + h) * sy, 1)],
-                                  confidence=round(confidence, 4)))
-        instances.sort(key=lambda item: -item["confidence"])
-        return instances
+            x, y, w, h = stats[component_index, :4]
+            regions.append(dict(label=name, polygon=polygon.tolist(),
+                                box=[round(x * sx, 1), round(y * sy, 1),
+                                     round((x + w) * sx, 1), round((y + h) * sy, 1)],
+                                confidence=round(confidence, 4)))
+        regions.sort(key=lambda item: -item["confidence"])
+        return regions
 
     def _ultralytics(self, frame, settings):
         device = settings["device"]

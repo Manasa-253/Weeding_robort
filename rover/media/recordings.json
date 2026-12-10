@@ -1,86 +1,121 @@
 [
   {
-    "filename": "sample-onion-field.webm",
-    "label": "Onion field",
-    "run": "pixabay_onion_field",
+    "filename": "sample-onion-topdown.mp4",
+    "label": "Top-down onion field \u00b7 held-out photos",
+    "source": "datasets/video/lincoln_test.mp4",
+    "credit": "Lincoln Onions 2017 test photos, CC BY-NC-SA 3.0 (non-commercial)",
+    "model": "onion_safe",
     "outcome": {
-      "frames": 180,
+      "frames": 30,
       "decisions": {
-        "HOLD": 180
+        "HOLD": 30
       },
-      "onion_min": 20,
-      "onion_max": 44,
-      "frequent_reason": "unfamiliar scene; vegetation too dense"
+      "onion_min": 27,
+      "onion_max": 52,
+      "unfamiliarity_median": 0.79,
+      "frequent_reason": "familiar scene, onions reported"
     }
   },
   {
-    "filename": "sample-onion-harvest.webm",
-    "label": "Onion harvest",
-    "run": "real_onion_field_harvest",
+    "filename": "sample-onion-field.mp4",
+    "label": "Onion field \u00b7 side view",
+    "source": "datasets/video/web/pixabay_onion_field.mp4",
+    "credit": "Pixabay Content License (Kmeel_com)",
+    "model": "onion_safe",
     "outcome": {
-      "frames": 262,
+      "frames": 30,
       "decisions": {
-        "STOP": 262
+        "HOLD": 30
       },
-      "onion_min": 3,
-      "onion_max": 35,
-      "frequent_reason": "person in view"
+      "onion_min": 0,
+      "onion_max": 28,
+      "unfamiliarity_median": 0.895,
+      "frequent_reason": "unfamiliar scene, onions hidden"
     }
   },
   {
-    "filename": "sample-onion-garden.webm",
-    "label": "Onion garden",
-    "run": "web_vz_onion_garden",
-    "outcome": {
-      "frames": 50,
-      "decisions": {
-        "HOLD": 50
-      },
-      "onion_min": 9,
-      "onion_max": 16,
-      "frequent_reason": "blurred"
-    }
-  },
-  {
-    "filename": "sample-onion-watering.webm",
-    "label": "Watering onion shoots",
-    "run": "web_vz_onion_shoots_watering",
-    "outcome": {
-      "frames": 60,
-      "decisions": {
-        "HOLD": 60
-      },
-      "onion_min": 23,
-      "onion_max": 39,
-      "frequent_reason": "unfamiliar scene"
-    }
-  },
-  {
-    "filename": "sample-onion-flowers.webm",
-    "label": "Onion flowers",
-    "run": "web_usda_onion_flowers",
-    "outcome": {
-      "frames": 60,
-      "decisions": {
-        "HOLD": 60
-      },
-      "onion_min": 1,
-      "onion_max": 1,
-      "frequent_reason": "deep shadow; vegetation too dense"
-    }
-  },
-  {
-    "filename": "sample-onion-bed.webm",
+    "filename": "sample-onion-bed.mp4",
     "label": "Onion bed",
-    "run": "web_vz_onion_bed_field",
+    "source": "datasets/video/web/vz_onion_bed_field.mp4",
+    "credit": "Videos by Vecteezy (watermarked preview)",
+    "model": "onion_safe",
     "outcome": {
-      "frames": 120,
+      "frames": 60,
       "decisions": {
-        "HOLD": 120
+        "HOLD": 60
       },
-      "onion_min": 7,
-      "onion_max": 26,
-      "frequent_reason": "unfamiliar scene"
+      "onion_min": 0,
+      "onion_max": 0,
+      "unfamiliarity_median": 1.097,
+      "frequent_reason": "unfamiliar scene, onions hidden"
+    }
+  },
+  {
+    "filename": "sample-onion-garden.mp4",
+    "label": "Onion garden",
+    "source": "datasets/video/web/vz_onion_garden.mp4",
+    "credit": "Videos by Vecteezy (watermarked preview)",
+    "model": "onion_safe",
+    "outcome": {
+      "frames": 25,
+      "decisions": {
+        "HOLD": 25
+      },
+      "onion_min": 0,
+      "onion_max": 0,
+      "unfamiliarity_median": 0.999,
+      "frequent_reason": "unfamiliar scene, onions hidden"
+    }
+  },
+  {
+    "filename": "sample-onion-watering.mp4",
+    "label": "Watering onion shoots",
+    "source": "datasets/video/web/vz_onion_shoots_watering.mp4",
+    "credit": "Videos by Vecteezy (watermarked preview)",
+    "model": "onion_safe",
+    "outcome": {
+      "frames": 30,
+      "decisions": {
+        "HOLD": 30
+      },
+      "onion_min": 0,
+      "onion_max": 0,
+      "unfamiliarity_median": 0.98,
+      "frequent_reason": "unfamiliar scene, onions hidden"
+    }
+  },
+  {
+    "filename": "sample-onion-flowers.mp4",
+    "label": "Onion flowers",
+    "source": "datasets/video/web/usda_onion_flowers.webm",
+    "credit": "Public domain, USDA (Kirsten Strough)",
+    "model": "onion_safe",
+    "outcome": {
+      "frames": 30,
+      "decisions": {
+        "HOLD": 30
+      },
+      "onion_min": 0,
+      "onion_max": 0,
+      "unfamiliarity_median": 0.961,
+      "frequent_reason": "unfamiliar scene, onions hidden"
+    }
+  },
+  {
+    "filename": "sample-onion-harvest.mp4",
+    "label": "Onion harvest \u00b7 person in view",
+    "source": "real_onion_field_harvest.mp4",
+    "credit": "Source not recorded",
+    "model": "onion_safe",
+    "outcome": {
+      "frames": 27,
+      "decisions": {
+        "HOLD": 27
+      },
+      "onion_min": 0,
+      "onion_max": 0,
+      "unfamiliarity_median": 1.128,
+      "frequent_reason": "unfamiliar scene, onions hidden"
     }
   }
 ]

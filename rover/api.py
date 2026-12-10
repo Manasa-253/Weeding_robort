@@ -92,7 +92,7 @@ class Operations:
     def evaluate(self):
         path = self.settings["evaluation"]
         if not path:
-            return {}
+            return self.evaluate_unet()
         file = Path(path).expanduser()
         if file.is_dir():
             file = file / "results.csv"
@@ -152,6 +152,32 @@ class Operations:
         if len(self.frames) > 3:
             self.frames.popitem(last=False)
         return output
+
+    def evaluate_unet(self):
+        """Report the loaded U-Net's own train.json: held-out test scores and training loss."""
+        if self.model.kind != "unet" or not self.model.path:
+            return {}
+        file = Path(self.model.path).with_name("train.json")
+        if not file.is_file() or file.stat().st_size > 5_000_000:
+            return {}
+        record = json.loads(file.read_text())
+        if not isinstance(record, dict):
+            return {}
+
+        def numbers(value):
+            return {key: item for key, item in (value or {}).items()
+                    if type(item) in (float, int) and math.isfinite(item)}
+
+        test = {}
+        for model, sources in (record.get("test") or {}).items():
+            for source, scores in (sources or {}).items():
+                label = "this model" if model == "new" else "starting model" if model == "old" else model
+                test.update({f"{source} {key} ({label})": value for key, value in numbers(scores).items()})
+        mine = numbers(((record.get("test") or {}).get("new") or {}).get("lincoln"))
+        images = {source: numbers(split) for source, split in (record.get("images") or {}).items()}
+        return dict(kind="unet", artifact=str(file), validation=mine,
+                    history=[numbers(row) for row in (record.get("history") or [])][-300:],
+                    test=test or None, images=images, matrix=False)
 
     def get(self, handler, route, query):
         if route == "overview":
