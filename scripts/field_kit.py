@@ -3,6 +3,7 @@
   python -m scripts.field_kit new --row row1 --crop onion --camera-height-cm 60
   python -m scripts.field_kit capture --session datasets/field/2026-11-25_row1
   python -m scripts.field_kit import --session datasets/field/2026-11-25_row1 --source /Volumes/SD
+  python -m scripts.field_kit video --session datasets/field/2026-11-25_row1 --source run1.mp4
   python -m scripts.field_kit check
 
 Rows stay in separate folders so a whole row can be held back for testing.
@@ -128,6 +129,51 @@ def import_images(args) -> int:
     return 0 if copied else 1
 
 
+def import_video(args) -> int:
+    """Save the sharpest frame of every interval, leaving out frames that barely moved."""
+
+    images = require_session(args.session)
+    if args.every <= 0:
+        raise SystemExit("--every must be more than 0 seconds")
+    video = cv2.VideoCapture(str(args.source))
+    if not args.source.is_file() or not video.isOpened():
+        raise SystemExit(f"Could not open video: {args.source}")
+    fps = video.get(cv2.CAP_PROP_FPS)
+    if not np.isfinite(fps) or fps <= 0:
+        raise SystemExit("The video does not state its frame rate. Export it again as MP4.")
+    window, first = max(1, round(args.every * fps)), next_number(images)
+    number, index, best, last, log = first, 0, None, None, []
+
+    def keep():
+        nonlocal number, last
+        _, at, frame = best
+        print_ = fingerprint(frame)
+        if last is not None and int((last != print_).sum()) <= DUPLICATE_BITS:
+            return
+        path = images / f"{args.session.name}_{number:04d}.png"
+        if not cv2.imwrite(str(path), frame):
+            raise SystemExit(f"Could not save {path}. Is the disk full?")
+        log.append((f"{args.source.name} frame {at}", path.name))
+        number, last = number + 1, print_
+
+    while True:
+        ok, frame = video.read()
+        if best is not None and (not ok or index % window == 0):
+            keep()
+            best = None
+        if not ok:
+            break
+        value = sharpness(frame)
+        if best is None or value > best[0]:
+            best = (value, index, frame)
+        index += 1
+    video.release()
+    with (args.session / "import_log.csv").open("a", newline="") as handle:
+        csv.writer(handle).writerows(log)
+    print(f"Saved {number - first} of {index} frames in {images}. The video is unchanged.")
+    return 0 if number > first else 1
+
+
 def sharpness(frame: np.ndarray) -> float:
     scale = CHECK_WIDTH / frame.shape[1]
     small = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
@@ -249,6 +295,11 @@ def main(argv=None) -> int:
     p.add_argument("--session", type=Path, required=True)
     p.add_argument("--source", type=Path, required=True)
     p.set_defaults(run=import_images)
+    p = commands.add_parser("video", help="save sharp, spaced frames from one recorded run")
+    p.add_argument("--session", type=Path, required=True)
+    p.add_argument("--source", type=Path, required=True)
+    p.add_argument("--every", type=float, default=2.0, help="seconds between saved frames")
+    p.set_defaults(run=import_video)
     p = commands.add_parser("check", help="check all rows before leaving the field")
     p.set_defaults(run=check)
     args = parser.parse_args(argv)
