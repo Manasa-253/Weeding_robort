@@ -31,10 +31,12 @@ from ai_validation.segmentation import MODEL_WIDTH, Segmenter
 from ai_validation.vision_quality import measure_frame_quality
 from rover.vision import ONION_THRESHOLD
 
-# onion_safe: trained without colour-rule "draft weed" labels, which taught the older
-# all_footage model to paint onion leaves as weed.
-CANDIDATES = [Path("runs/onion/onion_safe/best.pt"), Path("runs/onion/all_footage/best.pt")]
-DEFAULT_MODEL = next((m for m in CANDIDATES if m.exists()), Path("weights/crop_weed/lincoln_fold4/best.pt"))
+# Same order as DEFAULT_MODELS in rover/api.py. The Lincoln model is the more accurate one on
+# top-down views like the Lincoln photos. onion_safe was trained without colour-rule "draft weed"
+# labels, which taught the older all_footage model to paint onion leaves as weed.
+CANDIDATES = [Path("weights/crop_weed/lincoln_fold4/best.pt"), Path("runs/onion/onion_safe/best.pt"),
+              Path("runs/onion/all_footage/best.pt")]
+DEFAULT_MODEL = next((m for m in CANDIDATES if m.exists()), CANDIDATES[0])
 STATE_COLOURS = {"GO": (60, 160, 40), "HOLD": (0, 140, 255), "STOP": (30, 30, 220)}
 FAST_WIDTH = 832
 ONION = (70, 210, 40)
