@@ -25,7 +25,7 @@ output{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}sm
 <article><section id="layers">
 <button data-key="overlay" aria-pressed="true">Combined</button><button data-key="crop">Crop Segmentation</button>
 <button data-key="weed">Weed Segmentation</button><button data-key="guard">Precision Weeding</button></section>
-<p>🟢 Onion &nbsp; 🔴 Weed &nbsp; 🔵 Protected boundary &nbsp; 🟡 Review point</p>
+<p>🟥 Onion frame &nbsp; 🟢 Onion &nbsp; 🟠 Weed &nbsp; 🔵 Protected boundary &nbsp; 🟡 Review point</p>
 <div class="pair"><figure><figcaption>Original</figcaption><img id="raw" alt="Source frame"></figure>
 <figure><figcaption id="caption">Combined</figcaption><img id="processed" alt="Analysis frame"></figure></div>
 <footer><button id="prev">Previous</button><input type="range" min="0" max="0" value="0" id="seek" aria-label="Processed frames"><button id="next">Next</button></footer>
@@ -42,7 +42,7 @@ function render(){
     el("seek").max=frames.length-1;
     el("seek").value=pos;
     el("stats").textContent=`Frame ${f.index} · ${f.counts[0]} onion regions · ${f.counts[1]} weed regions · ${f.rejected} rejected · ${f.latency} ms · ${(1000/f.latency).toFixed(2)} inference FPS · ${f.fps.toFixed(1)} source FPS`;
-    el("points").textContent=f.withheld?"Unfamiliar scene — masks withheld":!f.checked?"Scene check unavailable — candidates disabled":
+    el("points").textContent=f.withheld?"Unfamiliar scene — red frames are unverified and not counted; masks withheld":!f.checked?"Scene check unavailable — candidates disabled":
         `Review points (${f.targets.length}) in source pixels · ${f.targets.map(p=>p.join(",")).join(" / ")}`;
     el("model").textContent=f.model+" · Latest 60 frames retained";
 }

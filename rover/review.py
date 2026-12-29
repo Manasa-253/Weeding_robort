@@ -7,7 +7,7 @@ from uuid import uuid4
 import cv2
 import numpy as np
 
-from rover.vision import jpeg
+from rover.vision import frame_onions, jpeg, mark_unverified, region_boxes
 
 
 def png(mask):
@@ -26,8 +26,8 @@ def analyze(model, frame, confidence, margin):
     labels = scores.argmax(0)
     size = frame.shape[1::-1]
 
-    def layer(index):
-        selected = (labels == index) & (scores[index] >= max(.70, confidence)) & familiar
+    def layer(index, allowed=familiar):
+        selected = (labels == index) & (scores[index] >= max(.70, confidence)) & allowed
         return cv2.resize(selected.astype(np.uint8) * 255, size, interpolation=cv2.INTER_NEAREST)
 
     crop = layer(1)
@@ -38,7 +38,7 @@ def analyze(model, frame, confidence, margin):
     guard, targets, rejected = assess(possible, weed, margin, model.check is not None)
     image = frame.copy()
     counts = []
-    for index, mask, color in [(1, crop, (85, 225, 80)), (2, weed, (65, 65, 255))]:
+    for index, mask, color in [(1, crop, (85, 225, 80)), (2, weed, (0, 140, 255))]:
         image[mask > 0] = color
         n, components, stats, _ = cv2.connectedComponentsWithStats(mask)
         counts.append(n - 1)
@@ -52,6 +52,15 @@ def analyze(model, frame, confidence, margin):
     cv2.addWeighted(image, .62, frame, .38, 0, image)
     contours = cv2.findContours(guard, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)[0]
     cv2.drawContours(image, contours, -1, (255, 225, 30), 1)
+    boxes = region_boxes(crop, 100)
+    if not familiar:
+        # Shown for inspection only: the crop mask, guard, counts and targets stay empty.
+        unverified = layer(1, True)
+        boxes = region_boxes(unverified, 100)
+        image[unverified > 0] = (.38 * image[unverified > 0] + .62 * np.array((85, 225, 80))).astype(np.uint8)
+    frame_onions(image, boxes)
+    if not familiar:
+        mark_unverified(image, len(boxes))
     for point in targets:
         cv2.drawMarker(image, point, (0, 240, 255), cv2.MARKER_CROSS, 13, 2)
     return dict(original=jpeg(frame), overlay=jpeg(image), crop=png(crop), weed=png(weed),

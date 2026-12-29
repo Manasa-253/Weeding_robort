@@ -116,6 +116,8 @@ async function showDetail() {
   const notes = [];
   if (goTargets) notes.push(`<div class="notebox"><b>${goTargets} frame${goTargets > 1 ? 's' : ''} would have fired the tool.</b> Check each one in the table below: every white cross must sit on a weed, never on an onion.</div>`);
   if (s.unfamiliar_frames === null) notes.push('<div class="notebox">The unfamiliar-scene check was off for this model (no familiarity file).</div>');
+  const unsure = rows.filter(r => r.unverified_regions > 0).length;
+  if (unsure) notes.push(`<div class="notebox"><b>${unsure} of ${n} frames show UNVERIFIED red frames.</b> The scene does not look like the training photos, so they may not be onion. They are not counted.</div>`);
   box.innerHTML = head + notes.join('') + `
    <div class="tiles">
     <div class="tile"><b>${n}</b><span>frames checked</span></div>
@@ -132,7 +134,7 @@ async function showDetail() {
     <div class="panel"><h4>Why the rover held or stopped</h4><p>Frames with each reason; one frame can have several.</p>
      <div class="reasons">${reasons.length ? reasons.map(([k, v]) => `<div class="reason"><span class="label"><span>${esc(k)}</span></span><b>${v}</b><span class="track"><i style="width:${100 * v / n}%;background:${/in view/.test(k) ? COLOR.STOP : COLOR.HOLD}"></i></span></div>`).join('') : '<p>No holds or stops.</p>'}</div></div>
    </div>
-   <div class="chart"><h4>Share of the picture painted ${weeds ? 'onion and weed' : 'onion'}</h4><p>Over clip time.${weeds ? ' Onion leaves painted weed show up as a weed line that rises with the onion line.' : ' Frames marked unfamiliar show no onion.'}</p>
+   <div class="chart"><h4>Share of the picture painted ${weeds ? 'onion and weed' : 'onion'}</h4><p>Over clip time.${weeds ? ' Onion leaves painted weed show up as a weed line that rises with the onion line.' : ' Unverified regions in unfamiliar frames are not included.'}</p>
     <div class="legend"><span><i style="background:var(--s1)"></i>Onion</span>${weeds ? '<span><i style="background:var(--s2)"></i>Weed</span>' : ''}</div><svg id="shares" viewBox="0 0 1000 200" height="200" role="img" aria-label="${weeds ? 'Onion and weed' : 'Onion'} share over time"></svg></div>
    <div class="chart"><h4>Unfamiliar-scene score</h4><p>Above 1 the frame does not look like the training footage, and the rover holds.</p><svg id="unfam" viewBox="0 0 1000 150" height="150" role="img" aria-label="Unfamiliarity over time"></svg></div>
    <details class="table"><summary>Table view: every frame (${rows.length})</summary><div class="scroll"><table><thead><tr><th>Time</th><th>Decision</th><th>Reasons</th>${weeds ? '<th>Targets</th>' : ''}<th>Onion</th>${weeds ? '<th>Weed</th>' : ''}<th>Unfamiliar</th><th>Sharpness</th><th>Hazards</th></tr></thead><tbody>

@@ -129,17 +129,19 @@ metrics are optional. Generate held-out metrics independently on the
 
 ## Architecture and API
 
-Browser camera or media → frame upload → onion model → green onion overlay →
+Browser camera or media → frame upload → onion model → red onion frames →
 optional SQLite capture → analytics and reports.
 The simulator records independent movement events. The current decision is
-Hold for observation only. The console and `scripts.onion_video` highlight onion
-regions only. The U-Net still compares onion, soil and weed scores internally.
+Hold for observation only. The console and `scripts.onion_video` put a red
+frame around onion regions only; hazard boxes in saved videos are magenta. The U-Net still compares onion, soil and weed scores internally.
 The console requires at least 0.70 onion probability per pixel, then applies
 the configured region confidence filter. The `protection` polygons in the API
 response are wider: they enclose every pixel where onion is the most likely class,
 at any confidence, plus the margin. The video command defaults to
 `--conf 0.70`. A region can contain multiple plants or part of one plant.
-When the familiarity check rejects a frame, predictions are withheld.
+When the familiarity check rejects a frame, its onion regions are drawn in red frames and
+marked UNVERIFIED. They are not counted, protected or used as weed targets, and the decision
+stays Hold.
 
 At 0.70 on the four Lincoln fold 4 test images, the default Lincoln model covers at
 least a quarter of 98% of labelled onion regions, and 98% of its detections touch

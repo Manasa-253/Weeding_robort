@@ -29,7 +29,7 @@ from ai_validation.frame_checks import CheckLimits, decide, uncertain_share
 from ai_validation.safety import DEFAULT_SAFETY_MODEL
 from ai_validation.segmentation import MODEL_WIDTH, Segmenter
 from ai_validation.vision_quality import measure_frame_quality
-from rover.vision import ONION_THRESHOLD
+from rover.vision import ONION_THRESHOLD, frame_onions, region_boxes
 
 # Same order as DEFAULT_MODELS in rover/api.py. The Lincoln model is the more accurate one on
 # top-down views like the Lincoln photos. onion_safe was trained without colour-rule "draft weed"
@@ -40,6 +40,7 @@ DEFAULT_MODEL = next((m for m in CANDIDATES if m.exists()), CANDIDATES[0])
 STATE_COLOURS = {"GO": (60, 160, 40), "HOLD": (0, 140, 255), "STOP": (30, 30, 220)}
 FAST_WIDTH = 832
 ONION = (70, 210, 40)
+HAZARD = (255, 0, 200)  # magenta: red frames mean onion
 
 
 def make_masks(probabilities: np.ndarray, width_scale: float, threshold: float, classes=(1, 2)):
@@ -62,11 +63,12 @@ def overlay(frame, onion, text: str, decision, hazards=()):
     tint = frame.copy()
     tint[onion] = ONION
     out = cv2.addWeighted(tint, 0.5, frame, 0.5, 0)
+    frame_onions(out, region_boxes(onion))
     s = out.shape[1] / MODEL_WIDTH
     for h in hazards:
-        cv2.rectangle(out, h.box[:2], h.box[2:], STATE_COLOURS["STOP"], max(2, int(3 * s)))
+        cv2.rectangle(out, h.box[:2], h.box[2:], HAZARD, max(2, int(3 * s)))
         cv2.putText(out, f"{h.name} {h.confidence:.2f}", (h.box[0], max(12, h.box[1] - 6)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6 * s, STATE_COLOURS["STOP"], 2, cv2.LINE_AA)
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6 * s, HAZARD, 2, cv2.LINE_AA)
     bar = int(36 * s)
     cv2.rectangle(out, (0, 0), (out.shape[1], bar), (25, 25, 25), -1)
     cv2.putText(out, text, (10, int(25 * s)), cv2.FONT_HERSHEY_SIMPLEX, 0.65 * s, (255, 255, 255), 1, cv2.LINE_AA)
@@ -204,7 +206,7 @@ def main() -> int:
         table = csv.writer(handle)
         table.writerow(["frame", "seconds", "decision", "reasons", "onion_regions",
                         "onion_share", "unfamiliarity", "uncertain_share",
-                        "sharpness", "lighting", "hazards", "process_ms"])
+                        "sharpness", "lighting", "hazards", "process_ms", "unverified_regions"])
     number, index, times, unfamiliar, started = 0, -1, [], 0, time.monotonic()
     states, reason_counts = {"GO": 0, "HOLD": 0, "STOP": 0}, {}
     try:
@@ -227,8 +229,12 @@ def main() -> int:
             width_scale = scaled.shape[1] / MODEL_WIDTH
             onion, onions = make_masks(p, width_scale, args.conf, classes=(1,))[0]
             if score is not None and not score <= limits.max_go_unfamiliarity:
+                # Drawn in red frames and labelled, but never counted as onions.
+                shown, unverified = onion.copy(), onions
                 onion.fill(False)
                 onions = 0
+            else:
+                shown, unverified = onion, 0
             quality = measure_frame_quality(cv2.resize(scaled, None, fx=1 / width_scale, fy=1 / width_scale)
                                             if width_scale != 1 else scaled)
             unsure = uncertain_share(scaled, p, args.conf)
@@ -243,7 +249,9 @@ def main() -> int:
                 reason_counts[key] = reason_counts.get(key, 0) + 1
             text = (f"t={stamp:5.1f}s  onion regions {onions}  "
                     f"{1000 / float(np.median(times[-15:])):.0f} fps")
-            image = overlay(scaled, onion, text, decision, hazards)
+            if shown is not onion:
+                text += f"  UNVERIFIED: {unverified} regions, may not be onion"
+            image = overlay(scaled, shown, text, decision, hazards)
             if save_dir:
                 if writer is None:
                     size = (image.shape[1], image.shape[0])
@@ -253,7 +261,7 @@ def main() -> int:
                                 onions, round(float(onion.mean()), 5),
                                 "" if score is None else round(score, 3),
                                 round(unsure, 3), round(quality.blur_score, 1), quality.lighting_tag,
-                                "; ".join(f"{h.name} {h.confidence:.2f}" for h in hazards), round(ms, 1)])
+                                "; ".join(f"{h.name} {h.confidence:.2f}" for h in hazards), round(ms, 1), unverified])
             if args.show:
                 cv2.imshow("Onion video (q to quit)", image)
                 if (cv2.waitKey(1) & 0xFF) == ord("q"):

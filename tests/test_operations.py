@@ -188,4 +188,26 @@ def test_onion_filter_rejects_weeds_and_preserves_holes():
     model.check = SimpleNamespace(margin=1.15)
     model._familiarity = lambda: 1.5
     hidden = model.predict(frame, settings, "camera")
-    assert hidden["withheld"] and hidden["original"] == hidden["annotated"] and not hidden["protection"]
+    assert hidden["withheld"] and hidden["count"] == 0 and not hidden["instances"]
+    assert not hidden["protection"] and hidden["unverified"] == 1
+    # The unverified region is still drawn, with its label.
+    assert hidden["original"] != hidden["annotated"] and "unverified" in hidden["reason"]
+
+
+def test_onions_get_a_red_frame_on_every_page():
+    from ai_validation.frame_checks import FrameDecision
+    from rover.vision import ONION_FRAME, frame_onions, region_boxes
+    from scripts.onion_video import overlay
+
+    mask = np.zeros((300, 400), bool)
+    mask[150:200, 100:180] = True
+    assert region_boxes(mask) == [(100, 150, 180, 200)]
+    assert region_boxes(mask, 5000) == []
+    frame = np.full((300, 400, 3), 90, np.uint8)
+    video = overlay(frame, mask, "t", FrameDecision("HOLD"))
+    page = frame.copy()
+    frame_onions(page, region_boxes(mask))
+    for image in (video, page):
+        assert tuple(image[150, 140]) == ONION_FRAME and tuple(image[175, 100]) == ONION_FRAME
+    plain = overlay(frame, np.zeros_like(mask), "t", FrameDecision("HOLD"))
+    assert not (plain == ONION_FRAME).all(2).any()

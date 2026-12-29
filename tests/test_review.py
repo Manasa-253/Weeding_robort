@@ -41,6 +41,11 @@ def test_review_masks_and_withholding():
     model._familiarity = lambda: 2
     hidden = analyze(model, image, .35, 8)
     assert hidden["withheld"] and hidden["counts"] == [0, 0] and not hidden["targets"]
+    for key in ("crop", "weed", "guard"):
+        data = base64.b64decode(hidden[key].split(",")[1])
+        assert not cv2.imdecode(np.frombuffer(data, np.uint8), 0).any()
+    drawn = cv2.imdecode(np.frombuffer(base64.b64decode(hidden["overlay"].split(",")[1]), np.uint8), 1)
+    assert drawn[60, 10].max() > 60 and drawn[60, 65].max() < 20  # onion drawn, weed not
     model.kind = "detect"
     with pytest.raises(ValueError):
         analyze(model, image, .35, 8)

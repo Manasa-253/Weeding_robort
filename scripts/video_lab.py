@@ -176,7 +176,7 @@ class VideoLab:
         if not path.exists():
             return []
         numeric = {"frame", "seconds", "weed_targets", "onion_regions", "weed_regions", "onion_share",
-                   "weed_share", "unfamiliarity", "uncertain_share", "sharpness", "process_ms"}
+                   "weed_share", "unfamiliarity", "uncertain_share", "sharpness", "process_ms", "unverified_regions"}
         rows = []
         with path.open(newline="") as handle:
             for row in csv.DictReader(handle):

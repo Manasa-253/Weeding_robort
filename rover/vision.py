@@ -8,6 +8,31 @@ import numpy as np
 
 
 ONION_THRESHOLD = 0.70
+ONION_FRAME = (0, 0, 255)  # BGR red, used on every page and in saved videos
+
+
+def frame_onions(image, boxes):
+    """Draw a red frame around each onion region, with a line width that suits the image."""
+    width = max(2, round(2 * image.shape[1] / 1216))
+    for box in boxes:
+        left, top, right, bottom = map(int, box)
+        cv2.rectangle(image, (left, top), (right, bottom), ONION_FRAME, width)
+
+
+def mark_unverified(image, regions):
+    """Label a frame whose onion regions come from an unfamiliar scene and may be wrong."""
+    scale = image.shape[1] / 1216
+    bar = max(16, int(36 * scale))
+    cv2.rectangle(image, (0, 0), (image.shape[1], bar), (25, 25, 25), -1)
+    cv2.putText(image, f"UNVERIFIED: unfamiliar scene, {regions} regions may not be onion",
+                (int(10 * scale), int(bar * .7)), cv2.FONT_HERSHEY_SIMPLEX, .65 * scale,
+                (0, 140, 255), max(1, round(2 * scale)), cv2.LINE_AA)
+
+
+def region_boxes(mask, minimum=1):
+    """Boxes (left, top, right, bottom) of connected regions of at least `minimum` pixels."""
+    stats = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)[2]
+    return [(x, y, x + w, y + h) for x, y, w, h, area in stats[1:] if area >= minimum]
 
 
 def jpeg(frame):
@@ -19,21 +44,20 @@ def jpeg(frame):
 
 def result(frame, instances, elapsed, model, source,
            reason="Onion monitoring only", familiarity=None, onion_mask=None, protect_mask=None,
-           withheld=False):
+           withheld=False, unverified=()):
+    """`instances` are accepted onions. `unverified` ones are drawn and labelled only: they are
+    never counted, listed as detections or given a protection zone."""
+    drawn = [*instances, *unverified]
     annotated = frame.copy()
     mask = np.zeros(frame.shape[:2], np.uint8)
-    for item in instances:
+    for item in drawn:
         points = np.asarray(item["polygon"], np.int32)
         if len(points) >= 3:
             cv2.fillPoly(mask, [points], 255)
-        left, top, right, bottom = map(int, item["box"])
-        cv2.rectangle(annotated, (left, top), (right, bottom), (70, 235, 140), 1)
-        cv2.putText(annotated, f'onion {item["confidence"]:.0%}', (left, max(16, top - 5)),
-                    cv2.FONT_HERSHEY_SIMPLEX, .55, (120, 255, 170), 1, cv2.LINE_AA)
     if onion_mask is not None:
         # Preserve non-onion holes inside the outer contour.
         mask = cv2.resize(onion_mask, frame.shape[1::-1], interpolation=cv2.INTER_NEAREST)
-    protect = mask
+    protect = np.zeros_like(mask) if withheld else mask
     if protect_mask is not None:
         # Wider than the display: includes onion pixels too uncertain to highlight.
         protect = mask | cv2.resize(protect_mask, frame.shape[1::-1], interpolation=cv2.INTER_NEAREST)
@@ -42,12 +66,20 @@ def result(frame, instances, elapsed, model, source,
     tint = annotated.copy()
     tint[mask > 0] = (68, 220, 113)
     cv2.addWeighted(tint, .35, annotated, .65, 0, annotated)
+    # Frames and labels go on after the tint, so they keep their full colour.
+    frame_onions(annotated, [item["box"] for item in drawn])
+    for item in drawn:
+        left, top = map(int, item["box"][:2])
+        cv2.putText(annotated, f'onion {item["confidence"]:.0%}', (left, max(16, top - 5)),
+                    cv2.FONT_HERSHEY_SIMPLEX, .55, (120, 255, 170), 1, cv2.LINE_AA)
+    if withheld:
+        mark_unverified(annotated, len(unverified))
     h, w = frame.shape[:2]
     return dict(source=source, model=model, width=w, height=h, count=len(instances),
                 latency_ms=elapsed, instances=instances,
                 weed_count=0, weeds=[],
                 protection=[c.reshape(-1, 2).tolist() for c in contours],
-                decision="hold", withheld=withheld, reason=reason, familiarity=familiarity,
+                decision="hold", withheld=withheld, unverified=len(unverified), reason=reason, familiarity=familiarity,
                 original=jpeg(frame), annotated=jpeg(annotated))
 
 
@@ -141,10 +173,11 @@ class OnionModel:
                     extra["withheld"] = True
                     extra["reason"] = (f"Unfamiliar scene (score {score:.2f}, limit "
                                        f"{1 / self.check.margin:.2f}): this does not look like the "
-                                       "onion fields the model was trained on, so no onions are "
-                                       f"reported ({len(instances)} raw regions hidden)")
-                    instances = []
-                    extra["onion_mask"] = extra["protect_mask"] = None
+                                       "onion fields the model was trained on. "
+                                       f"{len(instances)} unverified regions are framed in red "
+                                       "but not counted; they may not be onion")
+                    extra["unverified"], instances = instances, []
+                    extra["protect_mask"] = None
         else:
             instances = self._ultralytics(frame, settings)
         elapsed = round((perf_counter() - start) * 1000, 2)
