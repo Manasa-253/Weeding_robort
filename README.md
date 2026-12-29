@@ -129,10 +129,22 @@ metrics are optional. Generate held-out metrics independently on the
 
 ## Architecture and API
 
-Browser camera or media → frame upload → Ultralytics onion segmentation →
-crop protection overlay → optional SQLite capture → analytics and reports.
+Browser camera or media → frame upload → onion model → green onion overlay →
+optional SQLite capture → analytics and reports.
 The simulator records independent movement events. The current decision is
-Hold because validated weed targeting is unavailable.
+Hold for observation only. The console and `scripts.onion_video` highlight onion
+regions only. The U-Net still compares onion, soil and weed scores internally.
+The console requires at least 0.70 onion probability per pixel, then applies
+the configured region confidence filter. The video command defaults to
+`--conf 0.70`. A region can contain multiple plants or part of one plant.
+When the familiarity check rejects a frame, predictions are withheld.
+
+On Lincoln fold 4 with the local onion_safe checkpoint, 0.70 gave the highest
+onion mask IoU on four validation images among 0.50, 0.60, 0.70, 0.80, 0.85,
+0.90, 0.95 and 0.98. On four test images, moving from 0.50 to 0.70 changed
+pixel precision from 38.07% to 47.12%, recall from 73.64% to 60.76%, and
+IoU from 33.51% to 36.13% after small-component filtering. These results
+do not establish performance on rover footage.
 
 Operations endpoints use the `/api/ops/` prefix and return JSON unless indicated.
 

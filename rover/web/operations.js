@@ -286,24 +286,25 @@ async function infer(turn, blob) {
         const output = await request("infer?source=" + source, blob || {}, blob?.type || "application/json");
         if (turn !== generation) return;
         capture = output;
-        if (uploadOutcome) {
+        if (uploadOutcome && output.withheld) {
+            show("video-outcome", output.reason);
+        } else if (uploadOutcome) {
             uploadOutcome.frames++;
             uploadOutcome.min = Math.min(uploadOutcome.min, output.count);
             uploadOutcome.max = Math.max(uploadOutcome.max, output.count);
             show("video-outcome", uploadOutcome.frames + " processed frames · " + uploadOutcome.min +
-                "–" + uploadOutcome.max + " predicted onion instances per frame · HOLD · " + output.reason);
+                "–" + uploadOutcome.max + " predicted onion regions per frame · HOLD · " + output.reason);
         }
         paint();
-        show("count", output.count);
-        show("weed-count", output.weed_count ?? "—");
+        show("count", output.withheld ? "—" : output.count);
         show("familiarity", output.familiarity == null ? "—" :
             output.familiarity + (output.familiarity > .87 ? " · unfamiliar" : " · familiar"));
         show("vision-ms", output.latency_ms === null ? "Synthetic frame" : output.latency_ms + " ms");
         show("vision-fps", output.latency_ms > 0 ? (1000 / output.latency_ms).toFixed(1) : "—");
         show("resolution", output.width + " × " + output.height);
         const detection = output.count === 0 ? "No onions detected in this frame." :
-            output.count + (output.count === 1 ? " onion detected." : " onions detected.");
-        show("vision-message", detection + " " + output.reason);
+            output.count + (output.count === 1 ? " onion region detected." : " onion regions detected.");
+        show("vision-message", output.withheld ? output.reason : detection + " " + output.reason);
         if (source !== "simulation") show("last-inference", date(output.timestamp));
         $("confidences").replaceChildren(...output.instances.map(instance =>
             node("li", instance.label + " · " + (100 * instance.confidence).toFixed(1) + "%")));
@@ -382,7 +383,7 @@ function unetEvaluation(result) {
         source + " " + Object.entries(split).map(([name, count]) => name + " " + count).join("/")).join(" · ");
     show("eval-subtitle", "Onion U-Net · " + result.artifact + (images ? " · images: " + images : ""));
     const tiles = [["Onion IoU (held-out)", score("onion_iou")], ["Onion precision (held-out)", score("onion_precision")],
-        ["Onion recall (held-out)", score("onion_recall")], ["Weed IoU (held-out)", score("weed_iou")]];
+        ["Onion recall (held-out)", score("onion_recall")]];
     $("eval-metrics").replaceChildren(...tiles.map(([label, value]) => {
         const tile = node("article");
         tile.append(node("small", label), node("strong", value || "Not available"));
@@ -391,7 +392,7 @@ function unetEvaluation(result) {
     const points = (result.history || []).map(row => [row.step, row.loss]).filter(row => row.every(Number.isFinite));
     chart("training", points);
     show("training-detail", points.length ? "Training loss by step (lower is better)" : "Not available");
-    const test = Object.entries(result.test || {});
+    const test = Object.entries(result.test || {}).filter(([key]) => key.includes("onion_"));
     $("test-metrics").replaceChildren(...(test.length ? test.map(([key, value]) =>
         node("li", key.replaceAll("_", " ") + " · " + value)) : [node("li", "Not available")]));
     $("matrix-empty").hidden = false;

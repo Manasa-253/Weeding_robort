@@ -158,3 +158,28 @@ def test_coco_converter_retains_negative_images(tmp_path):
     assert prepare(images, tmp_path, output, 7) == 3
     assert (output / "labels/train/0_train.txt").read_text().startswith("0 0.01000000")
     assert (output / "labels/test/2_test.txt").read_text() == ""
+
+
+def test_onion_filter_rejects_weeds_and_preserves_holes():
+    from types import SimpleNamespace
+    from rover.vision import OnionModel
+
+    frame = np.zeros((96, 128, 3), np.uint8)
+    scores = np.zeros((3, 96, 128), np.float32)
+    scores[2] = 1
+    model = OnionModel()
+    model.kind = "unet"
+    model.model = SimpleNamespace(predict=lambda image: (image, scores))
+    settings = {"confidence": .32}
+    empty = model.predict(frame, settings, "camera")
+    assert empty["count"] == 0 and empty["original"] == empty["annotated"]
+    scores[:, 10:80, 10:80] = np.array([.05, .9, .05])[:, None, None]
+    scores[:, 30:60, 30:60] = np.array([0, 0, 1])[:, None, None]
+    scores[:, 10:80, 90:120] = np.array([.2, .65, .15])[:, None, None]
+    regions, mask = model._unet(frame, .32)
+    assert len(regions) == 1 and regions[0]["label"] == "onion"
+    assert mask[20, 20] and not mask[45, 45] and not mask[20, 100]
+    model.check = SimpleNamespace(margin=1.15)
+    model._familiarity = lambda: 1.5
+    hidden = model.predict(frame, settings, "camera")
+    assert hidden["withheld"] and hidden["original"] == hidden["annotated"]

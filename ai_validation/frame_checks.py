@@ -50,7 +50,7 @@ def uncertain_share(frame_bgr: np.ndarray, probabilities: np.ndarray, threshold:
     return float((probabilities.max(0)[plants] < threshold).mean())
 
 
-def decide(quality: FrameQuality, uncertain: float, targeting: TargetingResult,
+def decide(quality: FrameQuality, uncertain: float, targeting: TargetingResult | None,
            unfamiliarity: float | None, hazards: list[Hazard],
            limits: CheckLimits = CheckLimits()) -> FrameDecision:
     if hazards:
@@ -67,6 +67,8 @@ def decide(quality: FrameQuality, uncertain: float, targeting: TargetingResult,
         reasons.append("borderline scene")
     if uncertain > limits.max_uncertain_share:
         reasons.append(f"model unsure on {uncertain:.0%} of plants")
-    if targeting.hold_reason:
+    if targeting is None:
+        reasons.append("onion monitoring only")
+    elif targeting.hold_reason:
         reasons.append(targeting.hold_reason.replace("_", " "))
     return FrameDecision("HOLD" if reasons else "GO", reasons)

@@ -2,14 +2,12 @@
 import base64
 from pathlib import Path
 from time import perf_counter
-from typing import Protocol
 
 import cv2
 import numpy as np
 
 
-class WeedDetector(Protocol):
-    def predict(self, frame: np.ndarray) -> list[dict]: ...
+ONION_THRESHOLD = 0.70
 
 
 def jpeg(frame):
@@ -20,19 +18,8 @@ def jpeg(frame):
 
 
 def result(frame, instances, elapsed, model, source,
-           reason="Validated weed targeting unavailable", familiarity=None, weeds=None):
+           reason="Onion monitoring only", familiarity=None, onion_mask=None, withheld=False):
     annotated = frame.copy()
-    if weeds:
-        weed_mask = np.zeros(frame.shape[:2], np.uint8)
-        for item in weeds:
-            points = np.asarray(item["polygon"], np.int32)
-            if len(points) >= 3:
-                cv2.fillPoly(weed_mask, [points], 255)
-        weed_tint = annotated.copy()
-        weed_tint[weed_mask > 0] = (60, 60, 235)
-        cv2.addWeighted(weed_tint, .35, annotated, .65, 0, annotated)
-        outline, _ = cv2.findContours(weed_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        cv2.drawContours(annotated, outline, -1, (60, 60, 235), 1, cv2.LINE_AA)
     mask = np.zeros(frame.shape[:2], np.uint8)
     for item in instances:
         points = np.asarray(item["polygon"], np.int32)
@@ -42,18 +29,20 @@ def result(frame, instances, elapsed, model, source,
         cv2.rectangle(annotated, (left, top), (right, bottom), (70, 235, 140), 1)
         cv2.putText(annotated, f'onion {item["confidence"]:.0%}', (left, max(16, top - 5)),
                     cv2.FONT_HERSHEY_SIMPLEX, .55, (120, 255, 170), 1, cv2.LINE_AA)
+    if onion_mask is not None:
+        # Preserve non-onion holes inside the outer contour.
+        mask = cv2.resize(onion_mask, frame.shape[1::-1], interpolation=cv2.INTER_NEAREST)
     guard = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33)))
     contours, _ = cv2.findContours(guard, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     tint = annotated.copy()
     tint[mask > 0] = (68, 220, 113)
     cv2.addWeighted(tint, .35, annotated, .65, 0, annotated)
-    cv2.drawContours(annotated, contours, -1, (72, 216, 245), 2)
     h, w = frame.shape[:2]
     return dict(source=source, model=model, width=w, height=h, count=len(instances),
                 latency_ms=elapsed, instances=instances,
-                weed_count=None if weeds is None else len(weeds), weeds=weeds or [],
+                weed_count=0, weeds=[],
                 protection=[c.reshape(-1, 2).tolist() for c in contours],
-                decision="hold", reason=reason, familiarity=familiarity,
+                decision="hold", withheld=withheld, reason=reason, familiarity=familiarity,
                 original=jpeg(frame), annotated=jpeg(annotated))
 
 
@@ -69,7 +58,7 @@ class OnionModel:
 
     ULTRALYTICS_NAMES = (["onion"], ["crop"])
     MIN_AREA = 60  # pixels at the U-Net's 1216-pixel model width, as in scripts/onion_video.py
-    PIXEL_THRESHOLD = .5
+    PIXEL_THRESHOLD = ONION_THRESHOLD
 
     def __init__(self):
         self.model = None
@@ -136,20 +125,21 @@ class OnionModel:
         start = perf_counter()
         extra = {}
         if self.kind == "unet":
-            instances, weeds = self._unet(frame, settings["confidence"])
-            extra["weeds"] = weeds
+            instances, mask = self._unet(frame, settings["confidence"])
+            extra["onion_mask"] = mask
             if self.check is not None:
                 score = self._familiarity()
                 # Above 1 / margin the frame is less familiar than anything validation covered:
                 # the same line scripts/onion_video.py uses to hold.
                 extra["familiarity"] = round(score, 3) if np.isfinite(score) else None
                 if not score <= 1 / self.check.margin:
+                    extra["withheld"] = True
                     extra["reason"] = (f"Unfamiliar scene (score {score:.2f}, limit "
                                        f"{1 / self.check.margin:.2f}): this does not look like the "
                                        "onion fields the model was trained on, so no onions are "
                                        f"reported ({len(instances)} raw regions hidden)")
                     instances = []
-                    extra["weeds"] = []
+                    extra["onion_mask"] = None
         else:
             instances = self._ultralytics(frame, settings)
         elapsed = round((perf_counter() - start) * 1000, 2)
@@ -171,22 +161,21 @@ class OnionModel:
         return float((nearest / np.sqrt(scaled.shape[1])).mean().cpu()) / self.check.limit
 
     def _unet(self, frame, minimum_confidence):
-        """Return (onion instances, weed regions) in frame coordinates."""
+        """Return frame-space onion regions and the exact model-space mask."""
         from ai_validation.segmentation import MODEL_WIDTH
 
         scaled, probabilities = self.model.predict(frame)
         label = probabilities.argmax(0)
         scale = (frame.shape[1] / scaled.shape[1], frame.shape[0] / scaled.shape[0])
         minimum = max(4, int(self.MIN_AREA * (scaled.shape[1] / MODEL_WIDTH) ** 2))
-        onions, weeds = (self._regions(label, probabilities[index], index, name, scale, minimum,
-                                       minimum_confidence)
-                         for index, name in ((1, "onion"), (2, "weed")))
-        return onions, weeds
+        probability = probabilities[1]
+        mask = ((label == 1) & (probability >= self.PIXEL_THRESHOLD)).astype(np.uint8)
+        return self._regions(mask, probability, scale, minimum, minimum_confidence)
 
-    def _regions(self, label, probability, index, name, scale, minimum, minimum_confidence):
-        mask = ((label == index) & (probability >= self.PIXEL_THRESHOLD)).astype(np.uint8)
+    def _regions(self, mask, probability, scale, minimum, minimum_confidence):
         sx, sy = scale
         count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+        keep = np.zeros(count, np.uint8)
         regions = []
         for component_index in range(1, count):
             if stats[component_index, cv2.CC_STAT_AREA] < minimum:
@@ -200,12 +189,13 @@ class OnionModel:
             outline = cv2.approxPolyDP(max(contours, key=cv2.contourArea), 1.5, True).reshape(-1, 2)
             polygon = (outline * (sx, sy)).round(1)
             x, y, w, h = stats[component_index, :4]
-            regions.append(dict(label=name, polygon=polygon.tolist(),
+            keep[component_index] = 255
+            regions.append(dict(label="onion", polygon=polygon.tolist(),
                                 box=[round(x * sx, 1), round(y * sy, 1),
                                      round((x + w) * sx, 1), round((y + h) * sy, 1)],
                                 confidence=round(confidence, 4)))
         regions.sort(key=lambda item: -item["confidence"])
-        return regions
+        return regions, keep[labels]
 
     def _ultralytics(self, frame, settings):
         device = settings["device"]

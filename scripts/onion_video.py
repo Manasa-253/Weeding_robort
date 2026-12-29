@@ -1,4 +1,4 @@
-"""Show onions (green) and weeds (red) on a running video or a live camera.
+"""Show predicted onions in green on a running video or a live camera.
 
   python -m scripts.onion_video --source datasets/video/field.mp4 --show
   python -m scripts.onion_video --source 0 --show
@@ -9,11 +9,7 @@ always uses its newest frame, so the picture stays live. Display only: no hardwa
 Use --fast for about three times the speed at lower accuracy, without the
 unfamiliar-scene warning.
 
-Each frame gets one decision from every detector together:
-  STOP  person, animal or vehicle in view (COCO YOLO safety model)
-  HOLD  harsh light, deep shadow, dim, blurred, unfamiliar or borderline scene, model unsure,
-        or vegetation too dense to pick a weed safely
-  GO    weed targets (white crosses) would be allowed
+Display only. Hazard warnings remain active. No extraction targets are generated.
 """
 
 from __future__ import annotations
@@ -28,14 +24,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from dataclasses import replace
-
 from ai_validation.familiarity import FamiliarityCheck
 from ai_validation.frame_checks import CheckLimits, decide, uncertain_share
 from ai_validation.safety import DEFAULT_SAFETY_MODEL
 from ai_validation.segmentation import MODEL_WIDTH, Segmenter
 from ai_validation.vision_quality import measure_frame_quality
-from ai_validation.weed_targeting import WeedPolicy, find_weed_targets
+from rover.vision import ONION_THRESHOLD
 
 # onion_safe: trained without colour-rule "draft weed" labels, which taught the older
 # all_footage model to paint onion leaves as weed.
@@ -43,17 +37,17 @@ CANDIDATES = [Path("runs/onion/onion_safe/best.pt"), Path("runs/onion/all_footag
 DEFAULT_MODEL = next((m for m in CANDIDATES if m.exists()), Path("weights/crop_weed/lincoln_fold4/best.pt"))
 STATE_COLOURS = {"GO": (60, 160, 40), "HOLD": (0, 140, 255), "STOP": (30, 30, 220)}
 FAST_WIDTH = 832
-ONION, WEED = (70, 210, 40), (40, 40, 235)
+ONION = (70, 210, 40)
 
 
-def make_masks(probabilities: np.ndarray, width_scale: float, threshold: float):
+def make_masks(probabilities: np.ndarray, width_scale: float, threshold: float, classes=(1, 2)):
     """Clean onion and weed masks. A pixel is a plant only if the model is confident."""
 
     label = probabilities.argmax(0)
     confident = probabilities.max(0) >= threshold
     out = []
     minimum = max(4, int(60 * width_scale**2))
-    for value in (1, 2):
+    for value in classes:
         mask = ((label == value) & confident).astype(np.uint8)
         count, comp, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
         keep = np.zeros(count, bool)
@@ -62,27 +56,11 @@ def make_masks(probabilities: np.ndarray, width_scale: float, threshold: float):
     return out
 
 
-def scaled_policy(width_scale: float) -> WeedPolicy:
-    """WeedPolicy pixel values are for the 1216-pixel model width."""
-
-    base = WeedPolicy()
-    return replace(base, guard_px=max(1, round(base.guard_px * width_scale)),
-                   min_weed_area=max(4, round(base.min_weed_area * width_scale**2)))
-
-
-def overlay(frame, onion, weed, text: str, decision, targets=(), hazards=(), zones: int = 4):
+def overlay(frame, onion, text: str, decision, hazards=()):
     tint = frame.copy()
-    tint[onion], tint[weed] = ONION, WEED
+    tint[onion] = ONION
     out = cv2.addWeighted(tint, 0.5, frame, 0.5, 0)
-    for mask, color in ((onion, ONION), (weed, WEED)):
-        outline, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        cv2.drawContours(out, outline, -1, color, 1, cv2.LINE_AA)
     s = out.shape[1] / MODEL_WIDTH
-    for x in np.linspace(0, out.shape[1], zones + 1)[1:-1]:
-        cv2.line(out, (int(x), 0), (int(x), out.shape[0]), (200, 200, 200), 1, cv2.LINE_AA)
-    for t in targets:
-        cv2.drawMarker(out, (int(t.x), int(t.y)), (255, 255, 255), cv2.MARKER_CROSS,
-                       int(28 * s), max(2, int(3 * s)), cv2.LINE_AA)
     for h in hazards:
         cv2.rectangle(out, h.box[:2], h.box[2:], STATE_COLOURS["STOP"], max(2, int(3 * s)))
         cv2.putText(out, f"{h.name} {h.confidence:.2f}", (h.box[0], max(12, h.box[1] - 6)),
@@ -162,7 +140,7 @@ def main() -> int:
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--familiarity", type=Path, help="Default: familiarity_v2.pt next to the model.")
     parser.add_argument("--data", type=Path, default=Path("datasets/external/lincoln_onion"))
-    parser.add_argument("--conf", type=float, default=0.5)
+    parser.add_argument("--conf", type=float, default=ONION_THRESHOLD)
     parser.add_argument("--fast", action="store_true")
     parser.add_argument("--every", type=int, default=1, help="Process every Nth frame of a file.")
     parser.add_argument("--max-frames", type=int)
@@ -222,8 +200,8 @@ def main() -> int:
         save_dir.mkdir(parents=True, exist_ok=True)
         handle = (save_dir / "frames.csv").open("w", newline="")
         table = csv.writer(handle)
-        table.writerow(["frame", "seconds", "decision", "reasons", "weed_targets", "onion_regions",
-                        "weed_regions", "onion_share", "weed_share", "unfamiliarity", "uncertain_share",
+        table.writerow(["frame", "seconds", "decision", "reasons", "onion_regions",
+                        "onion_share", "unfamiliarity", "uncertain_share",
                         "sharpness", "lighting", "hazards", "process_ms"])
     number, index, times, unfamiliar, started = 0, -1, [], 0, time.monotonic()
     states, reason_counts = {"GO": 0, "HOLD": 0, "STOP": 0}, {}
@@ -245,14 +223,15 @@ def main() -> int:
             scaled, p = segmenter.predict(frame)
             score = check.score() if check else None
             width_scale = scaled.shape[1] / MODEL_WIDTH
-            (onion, onions), (weed, weeds) = make_masks(p, width_scale, args.conf)
+            onion, onions = make_masks(p, width_scale, args.conf, classes=(1,))[0]
+            if score is not None and not score <= limits.max_go_unfamiliarity:
+                onion.fill(False)
+                onions = 0
             quality = measure_frame_quality(cv2.resize(scaled, None, fx=1 / width_scale, fy=1 / width_scale)
                                             if width_scale != 1 else scaled)
             unsure = uncertain_share(scaled, p, args.conf)
-            targeting = find_weed_targets(p, scaled_policy(width_scale))
             hazards = safety.check(scaled) if safety else []
-            decision = decide(quality, unsure, targeting, score, hazards, limits)
-            targets = targeting.targets if decision.state == "GO" else []
+            decision = decide(quality, unsure, None, score, hazards, limits)
             ms = 1000 * (time.perf_counter() - t0)
             times.append(ms)
             unfamiliar += score is not None and score > 1
@@ -260,17 +239,17 @@ def main() -> int:
             for reason in decision.reasons:
                 key = "model unsure" if reason.startswith("model unsure") else reason
                 reason_counts[key] = reason_counts.get(key, 0) + 1
-            text = (f"t={stamp:5.1f}s  onion regions {onions}  weed regions {weeds}  "
-                    f"targets {len(targets)}  {1000 / float(np.median(times[-15:])):.0f} fps")
-            image = overlay(scaled, onion, weed, text, decision, targets, hazards)
+            text = (f"t={stamp:5.1f}s  onion regions {onions}  "
+                    f"{1000 / float(np.median(times[-15:])):.0f} fps")
+            image = overlay(scaled, onion, text, decision, hazards)
             if save_dir:
                 if writer is None:
                     size = (image.shape[1], image.shape[0])
                     writer = open_writer(save_dir / "onion.mp4", 10 if live else fps / args.every, size)
                 writer.write(cv2.resize(image, size))
                 table.writerow([index, round(stamp, 3), decision.state, "; ".join(decision.reasons),
-                                len(targets), onions, weeds, round(float(onion.mean()), 5),
-                                round(float(weed.mean()), 5), "" if score is None else round(score, 3),
+                                onions, round(float(onion.mean()), 5),
+                                "" if score is None else round(score, 3),
                                 round(unsure, 3), round(quality.blur_score, 1), quality.lighting_tag,
                                 "; ".join(f"{h.name} {h.confidence:.2f}" for h in hazards), round(ms, 1)])
             if args.show:
