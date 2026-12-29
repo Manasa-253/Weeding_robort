@@ -22,8 +22,9 @@ import cv2
 LAB = Path("runs/video_lab")
 VIDEO_TYPES = {".mp4", ".mov", ".m4v", ".avi", ".mkv", ".webm"}
 MAX_VIDEO_BYTES = 1_000_000_000
-MODELS = {  # name shown in the page -> model folder
-    "onion-safe (new)": Path("runs/onion/onion_safe"),
+MODELS = {  # name shown in the page -> model folder; the page selects the first one
+    "Lincoln (default)": Path("weights/crop_weed/lincoln_fold4"),
+    "onion-safe": Path("runs/onion/onion_safe"),
     "final (draft weeds)": Path("runs/onion/all_footage"),
 }
 
