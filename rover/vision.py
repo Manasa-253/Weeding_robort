@@ -18,7 +18,8 @@ def jpeg(frame):
 
 
 def result(frame, instances, elapsed, model, source,
-           reason="Onion monitoring only", familiarity=None, onion_mask=None, withheld=False):
+           reason="Onion monitoring only", familiarity=None, onion_mask=None, protect_mask=None,
+           withheld=False):
     annotated = frame.copy()
     mask = np.zeros(frame.shape[:2], np.uint8)
     for item in instances:
@@ -32,7 +33,11 @@ def result(frame, instances, elapsed, model, source,
     if onion_mask is not None:
         # Preserve non-onion holes inside the outer contour.
         mask = cv2.resize(onion_mask, frame.shape[1::-1], interpolation=cv2.INTER_NEAREST)
-    guard = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33)))
+    protect = mask
+    if protect_mask is not None:
+        # Wider than the display: includes onion pixels too uncertain to highlight.
+        protect = mask | cv2.resize(protect_mask, frame.shape[1::-1], interpolation=cv2.INTER_NEAREST)
+    guard = cv2.dilate(protect, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33)))
     contours, _ = cv2.findContours(guard, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     tint = annotated.copy()
     tint[mask > 0] = (68, 220, 113)
@@ -125,8 +130,8 @@ class OnionModel:
         start = perf_counter()
         extra = {}
         if self.kind == "unet":
-            instances, mask = self._unet(frame, settings["confidence"])
-            extra["onion_mask"] = mask
+            instances, mask, possible = self._unet(frame, settings["confidence"])
+            extra["onion_mask"], extra["protect_mask"] = mask, possible
             if self.check is not None:
                 score = self._familiarity()
                 # Above 1 / margin the frame is less familiar than anything validation covered:
@@ -139,7 +144,7 @@ class OnionModel:
                                        "onion fields the model was trained on, so no onions are "
                                        f"reported ({len(instances)} raw regions hidden)")
                     instances = []
-                    extra["onion_mask"] = None
+                    extra["onion_mask"] = extra["protect_mask"] = None
         else:
             instances = self._ultralytics(frame, settings)
         elapsed = round((perf_counter() - start) * 1000, 2)
@@ -161,7 +166,11 @@ class OnionModel:
         return float((nearest / np.sqrt(scaled.shape[1])).mean().cpu()) / self.check.limit
 
     def _unet(self, frame, minimum_confidence):
-        """Return frame-space onion regions and the exact model-space mask."""
+        """Return frame-space onion regions, their model-space mask, and a protection mask.
+
+        The protection mask keeps every pixel where onion is the most likely class, with no
+        confidence or size filter, the same rule rover/review.py uses for its guard.
+        """
         from ai_validation.segmentation import MODEL_WIDTH
 
         scaled, probabilities = self.model.predict(frame)
@@ -170,7 +179,8 @@ class OnionModel:
         minimum = max(4, int(self.MIN_AREA * (scaled.shape[1] / MODEL_WIDTH) ** 2))
         probability = probabilities[1]
         mask = ((label == 1) & (probability >= self.PIXEL_THRESHOLD)).astype(np.uint8)
-        return self._regions(mask, probability, scale, minimum, minimum_confidence)
+        regions, kept = self._regions(mask, probability, scale, minimum, minimum_confidence)
+        return regions, kept, (label == 1).astype(np.uint8) * 255
 
     def _regions(self, mask, probability, scale, minimum, minimum_confidence):
         sx, sy = scale

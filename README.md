@@ -135,7 +135,9 @@ The simulator records independent movement events. The current decision is
 Hold for observation only. The console and `scripts.onion_video` highlight onion
 regions only. The U-Net still compares onion, soil and weed scores internally.
 The console requires at least 0.70 onion probability per pixel, then applies
-the configured region confidence filter. The video command defaults to
+the configured region confidence filter. The `protection` polygons in the API
+response are wider: they enclose every pixel where onion is the most likely class,
+at any confidence, plus the margin. The video command defaults to
 `--conf 0.70`. A region can contain multiple plants or part of one plant.
 When the familiarity check rejects a frame, predictions are withheld.
 

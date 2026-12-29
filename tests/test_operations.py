@@ -176,10 +176,16 @@ def test_onion_filter_rejects_weeds_and_preserves_holes():
     scores[:, 10:80, 10:80] = np.array([.05, .9, .05])[:, None, None]
     scores[:, 30:60, 30:60] = np.array([0, 0, 1])[:, None, None]
     scores[:, 10:80, 90:120] = np.array([.2, .65, .15])[:, None, None]
-    regions, mask = model._unet(frame, .32)
+    regions, mask, possible = model._unet(frame, .32)
     assert len(regions) == 1 and regions[0]["label"] == "onion"
     assert mask[20, 20] and not mask[45, 45] and not mask[20, 100]
+    # The .65 plant is too uncertain to show, but it must still be protected.
+    assert possible[20, 100] and not possible[45, 45]
+    shown = model.predict(frame, settings, "camera")
+    guard = np.zeros(frame.shape[:2], np.uint8)
+    cv2.fillPoly(guard, [np.array(c, np.int32) for c in shown["protection"]], 1)
+    assert shown["count"] == 1 and guard[20, 20] and guard[20, 100]
     model.check = SimpleNamespace(margin=1.15)
     model._familiarity = lambda: 1.5
     hidden = model.predict(frame, settings, "camera")
-    assert hidden["withheld"] and hidden["original"] == hidden["annotated"]
+    assert hidden["withheld"] and hidden["original"] == hidden["annotated"] and not hidden["protection"]
