@@ -62,7 +62,7 @@ class VideoLab:
             raise KeyError(job_id)
         job = json.loads(path.read_text())
         if job["status"] == "running":
-            job["done_frames"] = self._count_rows(path.parent / "frames.csv")
+            job["done_frames"] = self._count_rows(path.parent / "result" / "frames.csv")
         return job
 
     def _update(self, job_id: str, **changes) -> dict:

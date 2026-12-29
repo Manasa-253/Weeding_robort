@@ -83,6 +83,15 @@ class VideoLabTests(unittest.TestCase):
         self.assertEqual((status, body), (206, bytes(range(10, 20))))
         self.assertEqual(headers["Content-Range"], "bytes 10-19/100")
 
+    def test_running_clip_reports_progress(self):
+        job = json.loads(self.call("POST", "/api/videos?name=a.mp4&model=m",
+                                   make_clip(self.dir / "c.mp4"))[1])
+        out = self.dir / "lab" / job["id"] / "result"
+        out.mkdir()
+        (out / "frames.csv").write_text("frame\n0\n1\n2\n")
+        self.lab._update(job["id"], status="running")
+        self.assertEqual(self.lab.get(job["id"])["done_frames"], 3)
+
     def test_site_files_stay_inside_the_site(self):
         if (serve.SITE / "video.html").exists():
             self.assertEqual(self.call("GET", "/video.html")[0], 200)
