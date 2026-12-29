@@ -217,7 +217,7 @@ def make_handler(analyze, samples: dict[str, Path], port: int, lab=None, operati
                 return self.send_json(404, {"error": "Tested video unavailable"})
             if operations and url.path.startswith("/api/ops/"):
                 return operations.dispatch(self, url, parse_qs(url.query))
-            if operations and url.path in ("/", "/operations.html", "/operations.css", "/operations.js"):
+            if operations and url.path in ("/", "/operations.html", "/operations.css", "/operations.js", "/review.html"):
                 asset = OPERATIONS_SITE / ("operations.html" if url.path == "/" else url.path[1:])
                 return self.send(200, asset.read_bytes(), STATIC_TYPES[asset.suffix])
             if url.path == "/live":

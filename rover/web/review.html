@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Analysis · Field Console</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f5f1;color:#163c32;font:16px/1.5 system-ui}
+main,nav{max-width:1440px;margin:auto;padding:1rem 4%}header{background:#123f35;color:white}
+nav,section,footer{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}nav strong{margin-right:auto}
+a{color:inherit}h1{letter-spacing:-.045em;margin:.6rem 0}section,article{background:white;padding:1rem;border:1px solid #d6e3da;border-radius:14px}
+button,input{font:inherit;accent-color:#147959}button,input[type=number]{padding:.45rem .8rem;border:1px solid #bcd5cb;border-radius:8px;background:white;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.5}button[aria-pressed=true],#start{background:#156549;color:white}
+progress{width:100%;accent-color:#157751}article{margin:1rem 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0;background:#102b26;border-radius:10px;color:white;overflow:hidden}figcaption{padding:.6rem 1rem}
+img{display:block;width:100%;min-height:140px;object-fit:contain}footer{padding-top:1rem}#seek{flex:1}
+output{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}small{color:#54695e}
+@media(max-width:760px){.pair{grid-template-columns:1fr}input{max-width:100%}}
+</style></head><body>
+<header><nav><strong>✳ Field Console</strong><a href="/#overview">Overview</a><a href="/#vision">Onion Detection</a>
+<a href="/#field">Rover Simulation</a><a href="/#evaluation">Analytics</a><a href="/#settings">Settings</a></nav></header>
+<main><h1>Video Analysis</h1>
+<p>Review only · Weed predictions need field validation. Physical removal disabled.</p>
+<section><input aria-label="Field recording or image" type="file" id="file" accept="video/*,image/*">
+<label>Crop margin (px) <input id="margin" type="number" min="0" max="200" value="16" required></label>
+<button id="start">Analyze</button><button id="play" disabled>Pause</button></section>
+<progress id="progress" value="0" max="1"></progress><output id="status" role="status">Choose an image or field video up to 256 MB.</output>
+<article><section id="layers">
+<button data-key="overlay" aria-pressed="true">Combined</button><button data-key="crop">Crop Segmentation</button>
+<button data-key="weed">Weed Segmentation</button><button data-key="guard">Precision Weeding</button></section>
+<p>🟢 Onion &nbsp; 🔴 Weed &nbsp; 🔵 Protected boundary &nbsp; 🟡 Review point</p>
+<div class="pair"><figure><figcaption>Original</figcaption><img id="raw" alt="Source frame"></figure>
+<figure><figcaption id="caption">Combined</figcaption><img id="processed" alt="Analysis frame"></figure></div>
+<footer><button id="prev">Previous</button><input type="range" min="0" max="0" value="0" id="seek" aria-label="Processed frames"><button id="next">Next</button></footer>
+</article><section><output id="stats">Waiting for inference</output><output id="points"></output></section>
+<small id="model">Three-class U-Net · White pixels mark the selected mask. Playback retains the latest 60 frames.</small></main>
+<script>
+const el = id => document.getElementById(id);
+let frames=[], pos=0, layer="overlay", playing=false, done=true, busy=false, token="", timer;
+function render(){
+    const f=frames[pos];
+    if(!f) return;
+    el("raw").src=f.original;
+    el("processed").src=f[layer];
+    el("seek").max=frames.length-1;
+    el("seek").value=pos;
+    el("stats").textContent=`Frame ${f.index} · ${f.counts[0]} onion regions · ${f.counts[1]} weed regions · ${f.rejected} rejected · ${f.latency} ms · ${(1000/f.latency).toFixed(2)} inference FPS · ${f.fps.toFixed(1)} source FPS`;
+    el("points").textContent=f.withheld?"Unfamiliar scene — masks withheld":!f.checked?"Scene check unavailable — candidates disabled":
+        `Review points (${f.targets.length}) in source pixels · ${f.targets.map(p=>p.join(",")).join(" / ")}`;
+    el("model").textContent=f.model+" · Latest 60 frames retained";
+}
+function pause(){
+    clearTimeout(timer);
+    playing=false;
+    el("play").textContent="Play";
+}
+async function step(file, single=false){
+    if(busy || !playing) return;
+    if(!file && pos<frames.length-1){
+        pos++;
+        render();
+    }else if(done){
+        return pause();
+    }else{
+        busy=true;
+        el("start").disabled=true;
+        try{
+            const query=file?`video=${Number(!file.type.startsWith("image/"))}&margin=${el("margin").value}`:"token="+token;
+            const response=await fetch("/api/ops/review?"+query,{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:file||new Blob()});
+            const f=await response.json();
+            if(!response.ok) throw Error(f.error);
+            done=f.done;
+            if(f.index){
+                token=f.token;
+                frames.push(f);
+                if(frames.length>60){frames.shift();pos=Math.max(0,pos-1)}
+                if(playing || frames.length===1) pos=frames.length-1;
+                render();
+                if(f.total>0) el("progress").value=f.index/f.total;
+                el("status").textContent=`Processed ${f.index} / ${f.total||"?"}`;
+            }
+            if(single) pause();
+            if(done){
+                el("progress").value=1;
+                el("status").textContent+=" · Complete";
+                pause();
+            }
+        }catch(error){
+            el("status").textContent=error.message;
+            done=true;
+            pause();
+        }finally{
+            busy=false;
+            el("start").disabled=false;
+        }
+    }
+    if(playing) timer=setTimeout(()=>step(),1000/(frames[pos].fps||10));
+}
+el("start").onclick=()=>{
+    const file=el("file").files[0];
+    if(!file || file.size>256000000 || !file.size || !el("margin").reportValidity()){
+        el("status").textContent="Choose valid media up to 256 MB and a margin of 0–200 px.";
+        return;
+    }
+    pause();
+    frames=[];pos=0;done=false;playing=true;
+    for(const id of ["raw","processed"]) el(id).removeAttribute("src");
+    el("stats").textContent=el("points").textContent="";
+    el("progress").value=0;
+    el("status").textContent="Analyzing first frame…";
+    el("play").disabled=false;
+    el("play").textContent="Pause";
+    step(file);
+};
+el("play").onclick=()=>{
+    if(playing) return pause();
+    if(done && pos===frames.length-1){pos=0;render();timer=setTimeout(()=>step(),250);playing=true;el("play").textContent="Pause";return}
+    playing=true;
+    el("play").textContent="Pause";
+    step();
+};
+function seek(index){
+    pause();
+    pos=Math.max(0,Math.min(index,frames.length-1));
+    render();
+}
+el("seek").oninput=e=>seek(+e.target.value);
+el("prev").onclick=()=>seek(pos-1);
+el("next").onclick=()=>{
+    if(!done && !busy && pos===frames.length-1){playing=true;step(null,true)}
+    else seek(pos+1);
+};
+for(const button of document.querySelectorAll("[data-key]")) button.onclick=()=>{
+    layer=button.dataset.key;
+    el("caption").textContent=button.textContent;
+    for(const b of document.querySelectorAll("[data-key]")) b.setAttribute("aria-pressed",String(b===button));
+    render();
+};
+</script></body></html>

@@ -5,6 +5,38 @@ and demonstrates rover behavior without physical hardware. It uses vanilla
 HTML/CSS/JavaScript, the existing Python HTTP server, OpenCV, SQLite, and
 Ultralytics for optional model inference.
 
+## Video Analysis
+
+Open <http://127.0.0.1:8090/review.html> after starting the console. Select
+`rover/media/sample-onion-topdown.mp4`, set a source-pixel margin and choose
+Analyze. Pause to inspect the last 60 frames or advance one frame. Review
+supports images and OpenCV-decodable videos up to 256 MB. One local review
+runs at a time. A new upload or settings change replaces it.
+
+The separate review route uses the configured three-class ResNet-18 U-Net
+(`runs/onion/onion_safe/best.pt`, local only, with sibling `familiarity_v2.pt`).
+The training log lists 188 partial onion examples and 12 Lincoln fold 4 training
+images with soil, onion and weed labels. Lincoln masks encode crops in red and
+weeds in blue. Partial labels alone cannot teach weed versus soil. Use the
+existing training scripts and respect Lincoln's non-commercial terms. Box-only
+YOLO weights cannot supply these masks and are rejected in review.
+
+OpenCV decodes sequentially. One forward pass at width 1216 supplies both
+layers. Winning pixels must meet max(0.70, Settings confidence, default 0.35).
+Region percentages show mean pixel scores for components of at least 100 px.
+Counts include small fragments. Cyan outlines enclose all crop winners plus
+the margin (16 px initially). Red shows raw weed predictions, including blocked
+areas. Yellow crosses mark interior points of components of at least 60 px
+entirely outside protection. Unfamiliar frames suppress both layers. Missing
+scene checks or missing crop winners disable proposals. No actuator receives them.
+
+Local training logs report test IoU 0.3301 onion and 0.5324 weed on four
+Lincoln images. These are training-run metrics, not field-video validation.
+Six top-down frames took 526–1114 ms each for CPU inference including scene
+checking, excluding rendering and transfer. Collect and independently label
+target-field videos, retrain both classes and validate missed crops and false
+targets before relying on predictions. No camera-to-tool calibration is included.
+
 ## Run the console
 
 Run from the repository root with a Python environment that supports the selected

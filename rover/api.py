@@ -38,6 +38,7 @@ class Operations:
         self.frames = OrderedDict()
         self.last_inference = None
         self.sequence = 0
+        self.review = None
         weights = self.settings["weights"] or self.default_weights()
         if weights:
             try:
@@ -81,6 +82,9 @@ class Operations:
             weights = data["weights"] or self.default_weights()
             if weights:
                 candidate.load(weights, data["device"])
+        if self.review:
+            self.review.close()
+            self.review = None
         self.store.configure(data)
         self.settings = data
         self.model = candidate
@@ -214,6 +218,28 @@ class Operations:
         return self.missing(handler)
 
     def post(self, handler, route, query, raw):
+        if route == "review":
+            from rover.review import Review
+
+            token = query.get("token", [""])[0]
+            if raw:
+                if self.review:
+                    self.review.close()
+                self.review = None
+                self.review = Review(raw, query.get("video") == ["1"],
+                                     int(query.get("margin", ["16"])[0]))
+            elif not self.review or self.review.token != token:
+                raise ValueError("Review expired. Restart analysis.")
+            try:
+                output = self.review.next_frame(self.model, self.settings["confidence"])
+            except Exception:
+                self.review.close()
+                self.review = None
+                raise
+            if output["done"]:
+                self.review.close()
+                self.review = None
+            return output
         if route == "infer":
             return self.infer(query.get("source", ["image"])[0], raw)
         data = json.loads(raw or b"{}")
@@ -273,13 +299,18 @@ class Operations:
         route = url.path.removeprefix("/api/ops/")
         if post:
             kind = handler.headers.get("Content-Type", "").split(";")[0]
-            if kind not in (("image/jpeg", "image/png", "application/json") if route == "infer" else ("application/json",)):
+            if route == "review":
+                if kind != "application/octet-stream":
+                    return handler.send_json(415, {"error": "Expected binary media"})
+            elif kind not in (("image/jpeg", "image/png", "application/json") if route == "infer" else ("application/json",)):
                 return handler.send_json(415, {"error": "Unsupported content type"})
             origin = handler.headers.get("Origin")
             if origin and origin != "http://" + handler.headers.get("Host", ""):
                 return handler.send_json(403, {"error": "Use the local dashboard"})
             length = handler.headers.get("Content-Length", "")
             maximum = 25_000_000 if route == "infer" else 16_384
+            if route == "review":
+                maximum = 256_000_000
             if not length.isdigit() or int(length) > maximum:
                 return handler.send_json(413, {"error": "Request exceeds size limit"})
             raw = handler.rfile.read(int(length))
