@@ -84,7 +84,7 @@ class VideoLabTests(unittest.TestCase):
         self.assertEqual(headers["Content-Range"], "bytes 10-19/100")
 
     def test_site_files_stay_inside_the_site(self):
-        if (serve.SITE / "video.html").exists():  # website/ is a separate repository
+        if (serve.SITE / "video.html").exists():
             self.assertEqual(self.call("GET", "/video.html")[0], 200)
         self.assertEqual(self.call("GET", "/../scripts/serve.py")[0], 404)
         self.assertEqual(self.call("GET", "/live")[0], 200)

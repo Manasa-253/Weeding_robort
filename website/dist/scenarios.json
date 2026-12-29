@@ -1,0 +1,205 @@
+[
+  {
+    "name": "1. Open working area",
+    "crops": [],
+    "result": {
+      "mode": "SIMULATION \u2014 sample detections, real targeting logic",
+      "actuators_connected": false,
+      "protected_zones": [],
+      "targets": [
+        {
+          "zone": 1,
+          "label": "not_crop",
+          "x": 100.0,
+          "y": 312.0
+        },
+        {
+          "zone": 2,
+          "label": "not_crop",
+          "x": 300.0,
+          "y": 312.0
+        },
+        {
+          "zone": 3,
+          "label": "not_crop",
+          "x": 500.0,
+          "y": 312.0
+        },
+        {
+          "zone": 4,
+          "label": "not_crop",
+          "x": 700.0,
+          "y": 312.0
+        }
+      ]
+    },
+    "explanation": "Every working point is outside crop protection, so all four zones have a validation point."
+  },
+  {
+    "name": "2. Crop in zone 2",
+    "crops": [
+      {
+        "label": "crop",
+        "confidence": 0.92,
+        "x1": 280,
+        "y1": 270,
+        "x2": 320,
+        "y2": 355
+      }
+    ],
+    "result": {
+      "mode": "SIMULATION \u2014 sample detections, real targeting logic",
+      "actuators_connected": false,
+      "protected_zones": [
+        2
+      ],
+      "targets": [
+        {
+          "zone": 1,
+          "label": "not_crop",
+          "x": 100.0,
+          "y": 312.0
+        },
+        {
+          "zone": 3,
+          "label": "not_crop",
+          "x": 500.0,
+          "y": 312.0
+        },
+        {
+          "zone": 4,
+          "label": "not_crop",
+          "x": 700.0,
+          "y": 312.0
+        }
+      ]
+    },
+    "explanation": "The crop in zone 2 blocks its working point. The other three zones remain open."
+  },
+  {
+    "name": "3. Crops in zones 2 and 4",
+    "crops": [
+      {
+        "label": "crop",
+        "confidence": 0.92,
+        "x1": 280,
+        "y1": 270,
+        "x2": 320,
+        "y2": 355
+      },
+      {
+        "label": "crop",
+        "confidence": 0.88,
+        "x1": 680,
+        "y1": 270,
+        "x2": 720,
+        "y2": 355
+      }
+    ],
+    "result": {
+      "mode": "SIMULATION \u2014 sample detections, real targeting logic",
+      "actuators_connected": false,
+      "protected_zones": [
+        2,
+        4
+      ],
+      "targets": [
+        {
+          "zone": 1,
+          "label": "not_crop",
+          "x": 100.0,
+          "y": 312.0
+        },
+        {
+          "zone": 3,
+          "label": "not_crop",
+          "x": 500.0,
+          "y": 312.0
+        }
+      ]
+    },
+    "explanation": "Crop detections protect zones 2 and 4, leaving validation points in zones 1 and 3."
+  },
+  {
+    "name": "4. Guard margin near crop",
+    "crops": [
+      {
+        "label": "crop",
+        "confidence": 0.85,
+        "x1": 250,
+        "y1": 270,
+        "x2": 275,
+        "y2": 355
+      }
+    ],
+    "result": {
+      "mode": "SIMULATION \u2014 sample detections, real targeting logic",
+      "actuators_connected": false,
+      "protected_zones": [
+        2
+      ],
+      "targets": [
+        {
+          "zone": 1,
+          "label": "not_crop",
+          "x": 100.0,
+          "y": 312.0
+        },
+        {
+          "zone": 3,
+          "label": "not_crop",
+          "x": 500.0,
+          "y": 312.0
+        },
+        {
+          "zone": 4,
+          "label": "not_crop",
+          "x": 700.0,
+          "y": 312.0
+        }
+      ]
+    },
+    "explanation": "The zone 2 point is outside the crop box but inside its 32-pixel guard margin. It remains protected."
+  },
+  {
+    "name": "5. Low-confidence crop",
+    "crops": [
+      {
+        "label": "crop",
+        "confidence": 0.3,
+        "x1": 280,
+        "y1": 270,
+        "x2": 320,
+        "y2": 355
+      }
+    ],
+    "result": {
+      "mode": "SIMULATION \u2014 sample detections, real targeting logic",
+      "actuators_connected": false,
+      "protected_zones": [
+        2
+      ],
+      "targets": [
+        {
+          "zone": 1,
+          "label": "not_crop",
+          "x": 100.0,
+          "y": 312.0
+        },
+        {
+          "zone": 3,
+          "label": "not_crop",
+          "x": 500.0,
+          "y": 312.0
+        },
+        {
+          "zone": 4,
+          "label": "not_crop",
+          "x": 700.0,
+          "y": 312.0
+        }
+      ]
+    },
+    "explanation": "A crop confidence of 30% exceeds the 25% protection threshold, so zone 2 remains protected."
+  }
+]

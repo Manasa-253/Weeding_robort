@@ -53,9 +53,8 @@ python -m scripts.serve
 On Windows PowerShell activate with `.venv\Scripts\Activate.ps1`.
 Open <http://127.0.0.1:8090>. Frontend assets are served directly from
 `rover/web`. The server binds to loopback. Use `--port` to change the port
-or `--no-video-lab` to disable the legacy video backend. The existing
-targeting demo and video lab retain their original routes when the separate
-`website/dist` checkout is present.
+or `--no-video-lab` to disable the legacy video backend. The
+targeting demo and video lab pages are in `website/dist`.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Upload onion field clips and see every rover detector frame by frame.">
+<title>Weeding Robot | Video Lab</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="video.css"></head>
+<body><header><a class="brand" href="index.html">◈ WEEDING ROBOT<span>FIELD LAB / 02</span></a><nav class="nav"><a href="index.html" class="navlink">Home</a><a href="video.html" class="navlink current" aria-current="page">Video lab</a><a href="/live" class="navlink local-only">Single image</a></nav></header>
+<main class="lab">
+<section class="lab-top">
+ <div><div class="eyebrow">VIDEO LAB · RUNS ON THIS COMPUTER</div><h2>Test the rover on your own clips.</h2>
+ <p class="description">Add onion field videos. Every frame goes through the onion/weed model and each safety detector, then the dashboard shows what the rover would have done. Dry run: no hardware is connected.</p></div>
+ <span class="badge" id="server">● CONNECTING…</span>
+</section>
+
+<section class="offline" id="offline" hidden>
+ <b>The video lab needs the local backend.</b>
+ <p>The model runs on your computer, not on this website's host. In the project folder run:</p>
+ <pre>source .venv/bin/activate
+python -m scripts.serve</pre>
+ <p>then open <a href="http://127.0.0.1:8090/video.html">http://127.0.0.1:8090/video.html</a>.</p>
+</section>
+
+<section class="upload" id="upload" hidden>
+ <label class="drop" id="drop"><input id="files" type="file" accept="video/*,.mp4,.mov,.m4v,.avi,.mkv,.webm" multiple>
+  <b>Drop video clips here</b><span>or click to choose · MP4, MOV, AVI, MKV, WEBM · up to 1 GB each</span></label>
+ <div class="options">
+  <label>Model<select id="model"></select></label>
+  <label>Frames to check<select id="every"><option value="1">Every frame</option><option value="2">Every 2nd</option><option value="3" selected>Every 3rd</option><option value="5">Every 5th</option><option value="10">Every 10th</option></select></label>
+ </div>
+ <div id="uploads" class="uploads" aria-live="polite"></div>
+</section>
+
+<section class="board" id="board" hidden>
+ <aside><div class="eyebrow">CLIPS</div><div id="clips" class="clips"></div></aside>
+ <div class="detail" id="detail"><p class="empty">Add a clip to see its results.</p></div>
+</section>
+</main>
+<footer><b>WEEDING ROBOT</b><p>AI validation prototype · No hardware connected</p><p>GO means the detectors found nothing wrong. It is not proof the target is a weed.</p></footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="video.js"></script></body></html>
