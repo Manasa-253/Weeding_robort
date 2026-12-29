@@ -34,57 +34,6 @@
     }
   },
   {
-    "filename": "sample-onion-bed.mp4",
-    "label": "Onion bed",
-    "source": "datasets/video/web/vz_onion_bed_field.mp4",
-    "credit": "Videos by Vecteezy (watermarked preview)",
-    "model": "onion_safe",
-    "outcome": {
-      "frames": 60,
-      "decisions": {
-        "HOLD": 60
-      },
-      "onion_min": 0,
-      "onion_max": 0,
-      "unfamiliarity_median": 1.097,
-      "frequent_reason": "unfamiliar scene, onions hidden"
-    }
-  },
-  {
-    "filename": "sample-onion-garden.mp4",
-    "label": "Onion garden",
-    "source": "datasets/video/web/vz_onion_garden.mp4",
-    "credit": "Videos by Vecteezy (watermarked preview)",
-    "model": "onion_safe",
-    "outcome": {
-      "frames": 25,
-      "decisions": {
-        "HOLD": 25
-      },
-      "onion_min": 0,
-      "onion_max": 0,
-      "unfamiliarity_median": 0.999,
-      "frequent_reason": "unfamiliar scene, onions hidden"
-    }
-  },
-  {
-    "filename": "sample-onion-watering.mp4",
-    "label": "Watering onion shoots",
-    "source": "datasets/video/web/vz_onion_shoots_watering.mp4",
-    "credit": "Videos by Vecteezy (watermarked preview)",
-    "model": "onion_safe",
-    "outcome": {
-      "frames": 30,
-      "decisions": {
-        "HOLD": 30
-      },
-      "onion_min": 0,
-      "onion_max": 0,
-      "unfamiliarity_median": 0.98,
-      "frequent_reason": "unfamiliar scene, onions hidden"
-    }
-  },
-  {
     "filename": "sample-onion-flowers.mp4",
     "label": "Onion flowers",
     "source": "datasets/video/web/usda_onion_flowers.webm",
@@ -98,23 +47,6 @@
       "onion_min": 0,
       "onion_max": 0,
       "unfamiliarity_median": 0.961,
-      "frequent_reason": "unfamiliar scene, onions hidden"
-    }
-  },
-  {
-    "filename": "sample-onion-harvest.mp4",
-    "label": "Onion harvest \u00b7 person in view",
-    "source": "real_onion_field_harvest.mp4",
-    "credit": "Source not recorded",
-    "model": "onion_safe",
-    "outcome": {
-      "frames": 27,
-      "decisions": {
-        "HOLD": 27
-      },
-      "onion_min": 0,
-      "onion_max": 0,
-      "unfamiliarity_median": 1.128,
       "frequent_reason": "unfamiliar scene, onions hidden"
     }
   }

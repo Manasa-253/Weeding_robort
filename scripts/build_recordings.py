@@ -21,22 +21,15 @@ from rover.api import DEFAULTS, Operations
 from rover.vision import OnionModel
 
 MEDIA = Path("rover/media")
+# Only clips with a known licence that allows sharing: these files are committed.
 CLIPS = [
     ("sample-onion-topdown.mp4", "datasets/video/lincoln_test.mp4",
      "Top-down onion field · held-out photos",
      "Lincoln Onions 2017 test photos, CC BY-NC-SA 3.0 (non-commercial)"),
     ("sample-onion-field.mp4", "datasets/video/web/pixabay_onion_field.mp4",
      "Onion field · side view", "Pixabay Content License (Kmeel_com)"),
-    ("sample-onion-bed.mp4", "datasets/video/web/vz_onion_bed_field.mp4",
-     "Onion bed", "Videos by Vecteezy (watermarked preview)"),
-    ("sample-onion-garden.mp4", "datasets/video/web/vz_onion_garden.mp4",
-     "Onion garden", "Videos by Vecteezy (watermarked preview)"),
-    ("sample-onion-watering.mp4", "datasets/video/web/vz_onion_shoots_watering.mp4",
-     "Watering onion shoots", "Videos by Vecteezy (watermarked preview)"),
     ("sample-onion-flowers.mp4", "datasets/video/web/usda_onion_flowers.webm",
      "Onion flowers", "Public domain, USDA (Kirsten Strough)"),
-    ("sample-onion-harvest.mp4", "real_onion_field_harvest.mp4",
-     "Onion harvest · person in view", "Source not recorded"),
 ]
 
 

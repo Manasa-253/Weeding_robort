@@ -86,7 +86,7 @@ returns onion labels, confidence scores, boxes, polygons, protected regions, and
 original and annotated JPEGs. **Upload image or video** accepts JPEG/PNG and
 browser-decodable videos. Video inference samples frames during playback. The
 legacy video lab remains available for offline research workflows. **Saved
-recordings** in **Live vision** plays six bundled excerpts from existing local
+recordings** in **Live vision** plays three bundled excerpts from existing local
 research runs. **Video outcome** reports the archived sampled-frame decisions
 and predicted onion-region range for each excerpt. These are software dry-run
 results from the legacy pipeline. Uploaded videos show outcomes from the
