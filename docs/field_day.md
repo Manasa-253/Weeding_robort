@@ -80,7 +80,7 @@ python -m scripts.field_label label --session datasets/field/DATE_row1
 python -m scripts.field_label status
 python -m scripts.field_label split --train DATE_row1 --val DATE_row2 --test DATE_row3
 python -m scripts.field_label build
-python -m scripts.field_label evaluate --model runs/onion/onion_safe/best.pt --split val
+python -m scripts.field_label evaluate --model weights/crop_weed/lincoln_fold4/best.pt --split val
 ```
 
 Areas the computer sees as green start blue, meaning undecided. **It misses most thin, dark onion

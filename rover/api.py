@@ -17,9 +17,11 @@ from rover.control import Simulator
 from rover.storage import Store, now
 from rover.vision import OnionModel, result, sample
 
-# Used when no checkpoint is configured: the onion-safe U-Net first (see scripts/onion_video.py).
+# Used when no checkpoint is configured. The Lincoln model is the more accurate one on top-down
+# views like the Lincoln photos. Elsewhere it finds few onions, and its scene check hides them.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MODELS = ("runs/onion/onion_safe/best.pt", "runs/onion/all_footage/best.pt")
+DEFAULT_MODELS = ("weights/crop_weed/lincoln_fold4/best.pt", "runs/onion/onion_safe/best.pt",
+                  "runs/onion/all_footage/best.pt")
 
 DEFAULTS = dict(weights="", evaluation="", confidence=.35, image_size=640, device="",
                 camera="", width=1280, height=720, fps=15, battery_cutoff=15,

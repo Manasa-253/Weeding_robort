@@ -21,15 +21,16 @@ from rover.api import DEFAULTS, Operations
 from rover.vision import OnionModel
 
 MEDIA = Path("rover/media")
+# The last value replaces --preset: at 640 pixels, compression makes the top-down clip look unfamiliar.
 # Only clips with a known licence that allows sharing: these files are committed.
 CLIPS = [
     ("sample-onion-topdown.mp4", "datasets/video/lincoln_test.mp4",
      "Top-down onion field · held-out photos",
-     "Lincoln Onions 2017 test photos, CC BY-NC-SA 3.0 (non-commercial)"),
+     "Lincoln Onions 2017 test photos, CC BY-NC-SA 3.0 (non-commercial)", "Preset1280x720"),
     ("sample-onion-field.mp4", "datasets/video/web/pixabay_onion_field.mp4",
-     "Onion field · side view", "Pixabay Content License (Kmeel_com)"),
+     "Onion field · side view", "Pixabay Content License (Kmeel_com)", None),
     ("sample-onion-flowers.mp4", "datasets/video/web/usda_onion_flowers.webm",
-     "Onion flowers", "Public domain, USDA (Kirsten Strough)"),
+     "Onion flowers", "Public domain, USDA (Kirsten Strough)", None),
 ]
 
 
@@ -100,16 +101,16 @@ def main():
     args = parser.parse_args()
     weights = Operations.default_weights()
     if not weights:
-        raise SystemExit("No default onion model found (runs/onion/onion_safe/best.pt)")
+        raise SystemExit("No default onion model found (weights/crop_weed/lincoln_fold4/best.pt)")
     model = OnionModel()
     model.load(weights)
     settings = {**DEFAULTS, "confidence": .32}
     records = []
-    for name, source, label, credit in CLIPS:
+    for name, source, label, credit, preset in CLIPS:
         if not Path(source).is_file():
             print(f"skip {name}: {source} not found")
             continue
-        encode(source, MEDIA / name, args.preset, args.seconds)
+        encode(source, MEDIA / name, preset or args.preset, args.seconds)
         outcome = measure(MEDIA / name, model, settings, args.every)
         records.append(dict(filename=name, label=label, source=source, credit=credit,
                             model=Path(weights).parent.name, outcome=outcome))

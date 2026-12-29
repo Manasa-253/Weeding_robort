@@ -14,9 +14,10 @@ supports images and OpenCV-decodable videos up to 256 MB. One local review
 runs at a time. A new upload or settings change replaces it.
 
 The separate review route uses the configured three-class ResNet-18 U-Net
-(`runs/onion/onion_safe/best.pt`, local only, with sibling `familiarity_v2.pt`).
-The training log lists 188 partial onion examples and 12 Lincoln fold 4 training
-images with soil, onion and weed labels. Lincoln masks encode crops in red and
+(`weights/crop_weed/lincoln_fold4/best.pt`, local only, with sibling
+`familiarity_v2.pt`), which is also the console default. It was trained on 12
+Lincoln images with soil, onion and weed labels. `runs/onion/onion_safe/best.pt`
+adds 188 partially labelled frames from other footage. Lincoln masks encode crops in red and
 weeds in blue. Partial labels alone cannot teach weed versus soil. Use the
 existing training scripts and respect Lincoln's non-commercial terms. Box-only
 YOLO weights cannot supply these masks and are rejected in review.
@@ -30,8 +31,8 @@ areas. Yellow crosses mark interior points of components of at least 60 px
 entirely outside protection. Unfamiliar frames suppress both layers. Missing
 scene checks or missing crop winners disable proposals. No actuator receives them.
 
-Local training logs report test IoU 0.3301 onion and 0.5324 weed on four
-Lincoln images. These are training-run metrics, not field-video validation.
+Local training logs report test IoU 0.4074 onion and 0.6488 weed on four
+Lincoln images (0.3301 and 0.5324 for `onion_safe`). These are training-run metrics, not field-video validation.
 Six top-down frames took 526–1114 ms each for CPU inference including scene
 checking, excluding rendering and transfer. Collect and independently label
 target-field videos, retrain both classes and validate missed crops and false
@@ -140,6 +141,12 @@ response are wider: they enclose every pixel where onion is the most likely clas
 at any confidence, plus the margin. The video command defaults to
 `--conf 0.70`. A region can contain multiple plants or part of one plant.
 When the familiarity check rejects a frame, predictions are withheld.
+
+At 0.70 on the four Lincoln fold 4 test images, the default Lincoln model covers at
+least a quarter of 98% of labelled onion regions, and 98% of its detections touch
+onion (`onion_safe`: 91% and 81%). This is one field. On 115 sampled frames of
+Swedish phone footage it would find 5–12% of onion pixels, and its scene check hid
+all 115. Select `onion_safe` in Settings to compare on other fields.
 
 On Lincoln fold 4 with the local onion_safe checkpoint, 0.70 gave the highest
 onion mask IoU on four validation images among 0.50, 0.60, 0.70, 0.80, 0.85,

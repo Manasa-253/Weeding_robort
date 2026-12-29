@@ -4,7 +4,7 @@
   python -m scripts.field_label status
   python -m scripts.field_label split --train 2026-12-30_row1 --val 2026-12-30_row2 --test 2026-12-30_row3
   python -m scripts.field_label build
-  python -m scripts.field_label evaluate --model runs/onion/onion_safe/best.pt --split val
+  python -m scripts.field_label evaluate --model weights/crop_weed/lincoln_fold4/best.pt --split val
 
 Sessions come from `scripts.field_kit`; one session is one run along one row. Green areas start
 as "undecided", never as weed: only a person decides what a plant is. No model draws a draft, so

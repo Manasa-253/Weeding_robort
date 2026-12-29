@@ -4,15 +4,15 @@
     "label": "Top-down onion field \u00b7 held-out photos",
     "source": "datasets/video/lincoln_test.mp4",
     "credit": "Lincoln Onions 2017 test photos, CC BY-NC-SA 3.0 (non-commercial)",
-    "model": "onion_safe",
+    "model": "lincoln_fold4",
     "outcome": {
       "frames": 30,
       "decisions": {
         "HOLD": 30
       },
-      "onion_min": 27,
-      "onion_max": 52,
-      "unfamiliarity_median": 0.79,
+      "onion_min": 0,
+      "onion_max": 40,
+      "unfamiliarity_median": 0.716,
       "frequent_reason": "familiar scene, onions reported"
     }
   },
@@ -21,15 +21,15 @@
     "label": "Onion field \u00b7 side view",
     "source": "datasets/video/web/pixabay_onion_field.mp4",
     "credit": "Pixabay Content License (Kmeel_com)",
-    "model": "onion_safe",
+    "model": "lincoln_fold4",
     "outcome": {
       "frames": 30,
       "decisions": {
         "HOLD": 30
       },
       "onion_min": 0,
-      "onion_max": 28,
-      "unfamiliarity_median": 0.895,
+      "onion_max": 0,
+      "unfamiliarity_median": 2.211,
       "frequent_reason": "unfamiliar scene, onions hidden"
     }
   },
@@ -38,7 +38,7 @@
     "label": "Onion flowers",
     "source": "datasets/video/web/usda_onion_flowers.webm",
     "credit": "Public domain, USDA (Kirsten Strough)",
-    "model": "onion_safe",
+    "model": "lincoln_fold4",
     "outcome": {
       "frames": 30,
       "decisions": {
@@ -46,7 +46,7 @@
       },
       "onion_min": 0,
       "onion_max": 0,
-      "unfamiliarity_median": 0.961,
+      "unfamiliarity_median": 1.773,
       "frequent_reason": "unfamiliar scene, onions hidden"
     }
   }
